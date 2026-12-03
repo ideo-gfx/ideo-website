@@ -1,0 +1,10 @@
+export { HomeFeature } from "./feature";
+export { HomeHero } from "./hero";
+export { HomePricing } from "./pricing";
+export { HomeProcess } from "./process";
+export { RevealOnScroll } from "./reveal-on-scroll";
+export { HomeServices } from "./services-tabs";
+export { HomeShowreel } from "./showreel";
+export { HomeTeam } from "./team";
+export { HomeTestimonials } from "./testimonials";
+export { HomeWorks } from "./works";

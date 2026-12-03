@@ -1,71 +1,360 @@
-/* Design tokens — mirrored from the Figma variables of the IDEO Website file.
-   Light/dark values follow the two modes the Figma tokens resolve to. */
+/*
+ * IDEO Graphics design tokens
+ * ---------------------------------------------------------------------------
+ * Source: Figma file "IDEO-Website" (KHG18VTf3jxUSzVqyor9MU), Services page
+ * desktop 852:56893 plus the 768 / 375 frames and the file's variables.
+ *
+ * Layer 1 (primitives)  raw values copied from Figma, never used directly in
+ *                       components.
+ * Layer 2 (semantic)    what components use. Section themes ("light" / "dark")
+ *                       swap these, so one component works on either surface.
+ *
+ * Tailwind utilities are generated from these in src/app/globals.css.
+ */
+
 :root {
-  /* Brand */
-  --pink-50: #fff1f7;
-  --pink-100: #fee2ef;
-  --pink-200: #fec4df;
-  --pink-500: #d15c9c;
-  --pink-600: #bb4886; /* hover shade derived from pink-500 */
-  --icon-brand: #e37eb2;
+  /* ---- Primitives: colour ------------------------------------------------ */
+  --ideo-neutral-950: #0d0d0d; /* marquee background */
+  --ideo-neutral-900: #171717; /* Surface/page, Text/primary */
+  --ideo-neutral-875: #1e1e1e; /* Text Color (card text) */
+  --ideo-neutral-850: #222222; /* marquee border */
+  --ideo-neutral-860: #1f1f1f; /* Surface/default: contact form fields */
+  --ideo-neutral-830: #2a2a2a; /* Surface/subtle: mobile contact form fields */
+  --ideo-neutral-800: #242424; /* footer contact text */
+  --ideo-neutral-700: #404040; /* border/default on dark pages (Work details) */
+  --ideo-neutral-600: #5c5c5c; /* Text/secondary, secondary button border */
+  --ideo-neutral-500: #9a9d8e; /* marquee text */
+  --ideo-neutral-400: #a3a39f; /* Button/button.secondary.border (alt token) */
+  --ideo-neutral-350: #cfcfcb; /* neutral/neutral-300: mobile menu dividers */
+  --ideo-neutral-300: #d9d9d9; /* marquee diamond */
+  --ideo-neutral-200: #e5e7eb; /* gray/200, link-row dividers */
+  --ideo-neutral-50: #f7f7f5; /* button/button-primary-text, Icon/primary */
+  --ideo-lavender-50: #f1f2fc; /* light surface */
+  --ideo-pink-50: #fff1f7; /* legal pages: draft status panel */
+  --ideo-white: #ffffff;
+  --ideo-black: #000000;
+  --ideo-pink-500: #d15c9c; /* Action/primary */
+  --ideo-glass-dark: rgb(0 0 0 / 0.3); /* Nav bg */
+  --ideo-fade-neutral: #76767633; /* button/status-neutral-fade-bg */
 
-  /* Surfaces */
-  --surface-light: #f1f2fc;   /* light section background (hard-coded in Figma) */
-  --surface-page: #171717;    /* dark section background */
-  --surface-card-dark: #1f1f1f;
-  --surface-default: #ffffff;
-  --surface-subtle: #efefec;
-  --surface-marquee: #0d0d0d;
+  /* ---- Semantic: brand + fixed roles ------------------------------------- */
+  --ui-action: var(--ideo-pink-500);
+  --ui-on-action: var(--ideo-neutral-50);
+  --ui-nav-glass: var(--ideo-glass-dark);
+  --ui-on-nav: var(--ideo-neutral-50);
+  --ui-marquee-bg: var(--ideo-neutral-950);
+  --ui-marquee-border: var(--ideo-neutral-850);
+  --ui-marquee-text: var(--ideo-neutral-500);
+  --ui-marquee-dot: var(--ideo-neutral-300);
 
-  /* Text */
-  --text-primary: #171717;
-  --text-secondary: #5c5c5c;
-  --text-muted: #a3a39f;
-  --text-muted-strong: #767676;
-  --text-on-dark: #f7f7f5;
-  --text-on-dark-secondary: #cfcfcb;
-  --text-on-brand: #ffffff;
-  --text-pricing-meta: #6b6f5c;
-  --text-marquee: #9a9d8e;
+  /* ---- Semantic: themeable (default = light section) ---------------------
+   * Text colour system (agreed 2026-12-03, "colour consistency across texts"):
+   *   light sections  primary #171717 (fg, fg-body)   secondary #5C5C5C (fg-muted)
+   *   dark sections   primary #F7F7F5 (fg, fg-body)   secondary #CFCFCB (fg-muted)
+   * Form placeholders use #A3A39F. Use these roles, never raw neutrals, for text.
+   */
+  --ui-surface: var(--ideo-lavender-50);
+  --ui-surface-raised: var(--ideo-lavender-50);
+  --ui-fg: var(--ideo-neutral-900);
+  --ui-fg-body: var(--ideo-neutral-900);
+  --ui-fg-muted: var(--ideo-neutral-600);
+  --ui-border: var(--ideo-neutral-200);
+  --ui-border-strong: var(--ideo-neutral-600);
 
-  /* Lines */
-  --border-light: #cfcfcb;
-  --border-dark: #404040;
-  --btn-secondary-border: #5c5c5c;
-  --btn-secondary-border-dark: #a3a39f;
+  /* ---- Layout ------------------------------------------------------------ */
+  --container-max: 90rem; /* 1440px content width */
+  --gutter: 1.5rem; /* 24px mobile (375 - 327) / 2 */
+  --section-y: 3rem; /* 48px mobile (Services grid, Let's talk, footer) */
+  --grid-gap: 0.9375rem; /* 15px, Design System "Mobile" grid */
+  --nav-offset: 2.5rem; /* navbar sits 40px from the top in every frame */
 
-  /* Status */
-  --danger: #e5534b;
+  /* ---- Fluid headings ----------------------------------------------------
+   * Mobile values are fixed (Figma 375 frame). From 768px they scale
+   * linearly to the 1920px desktop value: min + (max - min) * (100vw - 768px) / 1152.
+   */
+  --fs-display: 2.25rem; /* hero H1: 36 / 64 / 96 */
+  --lh-display: 2.875rem;
+  --fs-cta: 3rem; /* "Have an Idea in Mind?": 48 / 64 / 109 */
+  --lh-cta: 3.625rem;
+  --fs-h2: 2.25rem; /* section H2: 36 / 48 / 64 */
+  --lh-h2: 2.875rem;
+  --fs-h3: 2.25rem; /* service card title: 36 / 36 / 48 */
+  --lh-h3: 2.875rem;
 
-  /* Radius */
-  --r-sm: 2px;
-  --r-lg: 8px;
-  --r-xl: 12px;
-  --r-2xl: 16px;
-  --r-3xl: 24px;
-  --r-full: 999px;
-
-  /* Type */
-  --font: 'Space Grotesk', system-ui, sans-serif;
-  --font-price: 'Barlow Condensed', 'Space Grotesk', sans-serif;
-
-  --fs-8xl: clamp(48px, 5vw, 96px);      /* lh 106 */
-  --fs-7xl: clamp(40px, 4.17vw, 80px);   /* lh 90 */
-  --fs-6xl: clamp(34px, 3.34vw, 64px);   /* lh 74 */
-  --fs-3xl: clamp(22px, 1.57vw, 30px);   /* lh 40 */
-  --fs-2xl: clamp(18px, 1.25vw, 24px);   /* lh 34 */
-
-  /* Layout */
-  --container: 1440px;
-  --gutter: 16px;
-  --section-y: clamp(64px, 6.25vw, 120px);
-
-  /* Motion */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 160ms;
-  --dur: 280ms;
+  /* ---- Motion ------------------------------------------------------------ */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 400ms;
+  --duration-marquee: 63.15s; /* Figma keyframes: -3536px over 63.15s */
+  --ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
 }
 
-@media (min-width: 768px) {
-  :root { --gutter: 32px; }
+/* Tablet (Figma 768 frame): 40px gutters, 688px content */
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 2.5rem;
+    --section-y: 5rem;
+    --grid-gap: 1.25rem; /* 20px, Design System "website" grid */
+
+    --fs-display: clamp(4rem, calc(4rem + 32 * (100vw - 48rem) / 1152), 6rem);
+    --lh-display: clamp(4.625rem, calc(4.625rem + 32 * (100vw - 48rem) / 1152), 6.625rem);
+    --fs-cta: clamp(4rem, calc(4rem + 45 * (100vw - 48rem) / 1152), 6.8125rem);
+    --lh-cta: clamp(4.625rem, calc(4.625rem + 32 * (100vw - 48rem) / 1152), 6.625rem);
+    --fs-h2: clamp(3rem, calc(3rem + 16 * (100vw - 48rem) / 1152), 4rem);
+    --lh-h2: clamp(3.625rem, calc(3.625rem + 16 * (100vw - 48rem) / 1152), 4.625rem);
+    --fs-h3: clamp(2.25rem, calc(2.25rem + 12 * (100vw - 48rem) / 1152), 3rem);
+    --lh-h3: clamp(2.875rem, calc(2.875rem + 12 * (100vw - 48rem) / 1152), 3.625rem);
+  }
+}
+
+/* Desktop (Figma 1920 frame): 120px section padding, nav 40px from top */
+@media (min-width: 64rem) {
+  :root {
+    --section-y: 7.5rem;
+  }
+}
+
+/*
+ * Case study (Work details) layout
+ * ---------------------------------------------------------------------------
+ * Figma frames: 375 529:18708, 768 529:18644, 951 529:18844, 1920 527:31184.
+ * Below 951 the page is one column; from 951 (foldable open) it is two
+ * columns and every value scales linearly to the 1920 frame:
+ *   min + (max - min) * (100vw - 951px) / 969
+ */
+:root {
+  --case-pt: 8.5rem; /* 136: title starts 136px from the top (375) */
+  --case-gap: 3rem; /* 48: space between page blocks */
+  --case-media-gap: 3rem; /* intro to first image */
+  --case-title-col: 100%;
+  --case-title-fs: 2.25rem; /* 36 / 46 page title */
+  --case-title-lh: 2.875rem;
+  --case-title-gap: 1.5rem; /* 24 title to metadata (stacked) */
+  --case-summary-fs: 1rem; /* 16 / 26 */
+  --case-summary-lh: 1.625rem;
+  --case-summary-gap: 1.5rem; /* summary to service tags */
+  --case-cta-gap: 1.5rem; /* metadata to "Visit the website" */
+  --case-h2-fs: 1.5rem; /* 24 / 34 "The brief" */
+  --case-h2-lh: 2.125rem;
+  --case-body-fs: 1rem; /* 16 / 26 */
+  --case-body-lh: 1.625rem;
+  --case-block-gap: 1rem; /* heading to paragraph (stacked) */
+  --case-aside: 100%;
+  --case-disc-fs: 1.5rem; /* 24 / 34 discipline title */
+  --case-disc-lh: 2.125rem;
+  --case-disc-gap: 0.75rem; /* title to label */
+  --case-disc-col-gap: 2rem;
+  --case-disc-pt: 1.875rem;
+  --case-disc-pb: 1.875rem;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --case-pt: 10.5rem; /* 168 */
+    --case-gap: 4rem; /* 64 */
+    --case-media-gap: 4rem;
+    --case-title-gap: 2rem; /* 32 */
+    --case-title-fs: 4rem; /* 64 / 74 */
+    --case-title-lh: 4.625rem;
+    --case-summary-fs: 1.125rem; /* 18 / 28 */
+    --case-summary-lh: 1.75rem;
+    --case-h2-fs: 1.875rem; /* 30 / 40 */
+    --case-h2-lh: 2.5rem;
+    --case-body-fs: 1.125rem; /* 18 / 28 */
+    --case-body-lh: 1.75rem;
+    --case-block-gap: 1.5rem; /* 24 */
+    --case-disc-col-gap: 1.5rem; /* 24, three columns */
+    --case-disc-pt: 1.25rem; /* 20 */
+    --case-disc-pb: 1.25rem;
+  }
+}
+
+/* 951 (two columns) to 1920 */
+@media (min-width: 59.4375rem) {
+  :root {
+    --case-pt: clamp(10.25rem, calc(10.25rem + 39 * (100vw - 59.4375rem) / 969), 12.6875rem); /* 164 to 203 */
+    --case-gap: clamp(4rem, calc(4rem + 86 * (100vw - 59.4375rem) / 969), 9.375rem); /* 64 to 150 */
+    --case-media-gap: clamp(4rem, calc(4rem + 16 * (100vw - 59.4375rem) / 969), 5rem); /* 64 to 80 */
+    --case-title-col: clamp(
+      17.8125rem,
+      calc(17.8125rem + 343 * (100vw - 59.4375rem) / 969),
+      39.25rem
+    ); /* 285 to 628 (text width) */
+    --case-title-fs: clamp(4rem, calc(4rem + 32 * (100vw - 59.4375rem) / 969), 6rem); /* 64 to 96 */
+    --case-title-lh: clamp(4.625rem, calc(4.625rem + 32 * (100vw - 59.4375rem) / 969), 6.625rem); /* 74 to 106 */
+    --case-title-gap: clamp(3rem, calc(3rem + 110 * (100vw - 59.4375rem) / 969), 9.875rem); /* 48 to 158 */
+    --case-summary-fs: clamp(1rem, calc(1rem + 11 * (100vw - 59.4375rem) / 969), 1.6875rem); /* 16 to 27 */
+    --case-summary-lh: clamp(
+      1.625rem,
+      calc(1.625rem + 13.15 * (100vw - 59.4375rem) / 969),
+      2.4469rem
+    ); /* 26 to 39.15 */
+    --case-summary-gap: clamp(1.5rem, calc(1.5rem + 25 * (100vw - 59.4375rem) / 969), 3.0625rem); /* 24 to 49 */
+    --case-cta-gap: clamp(1.5rem, calc(1.5rem + 6 * (100vw - 59.4375rem) / 969), 1.875rem); /* 24 to 30 */
+    --case-h2-fs: clamp(1.875rem, calc(1.875rem + 18 * (100vw - 59.4375rem) / 969), 3rem); /* 30 to 48 */
+    --case-h2-lh: clamp(2.5rem, calc(2.5rem + 17.6 * (100vw - 59.4375rem) / 969), 3.6rem); /* 40 to 57.6 */
+    --case-body-fs: clamp(1.125rem, calc(1.125rem + 8 * (100vw - 59.4375rem) / 969), 1.625rem); /* 18 to 26 */
+    --case-body-lh: clamp(1.75rem, calc(1.75rem + 11 * (100vw - 59.4375rem) / 969), 2.4375rem); /* 28 to 39 */
+    --case-block-gap: clamp(3rem, calc(3rem + 22 * (100vw - 59.4375rem) / 969), 4.375rem); /* 48 to 70 */
+    --case-aside: clamp(15rem, calc(15rem + 320 * (100vw - 59.4375rem) / 969), 35rem); /* 240 to 560 */
+    --case-disc-fs: clamp(1.5rem, calc(1.5rem + 24 * (100vw - 59.4375rem) / 969), 3rem); /* 24 to 48 */
+    --case-disc-lh: clamp(2.125rem, calc(2.125rem + 24 * (100vw - 59.4375rem) / 969), 3.625rem); /* 34 to 58 */
+    --case-disc-gap: clamp(0.75rem, calc(0.75rem + 18 * (100vw - 59.4375rem) / 969), 1.875rem); /* 12 to 30 */
+    --case-disc-col-gap: clamp(1.5rem, calc(1.5rem + 26 * (100vw - 59.4375rem) / 969), 3.125rem); /* 24 to 50 */
+    --case-disc-pt: clamp(1.25rem, calc(1.25rem + 26 * (100vw - 59.4375rem) / 969), 2.875rem); /* 20 to 46 */
+    --case-disc-pb: clamp(1.25rem, calc(1.25rem + 28 * (100vw - 59.4375rem) / 969), 3rem); /* 20 to 48 */
+  }
+}
+
+/* Section themes: wrap any block in data-theme to swap surface + text roles */
+[data-theme="light"] {
+  --ui-surface: var(--ideo-lavender-50);
+  --ui-surface-raised: var(--ideo-lavender-50);
+  --ui-fg: var(--ideo-neutral-900);
+  --ui-fg-body: var(--ideo-neutral-900);
+  --ui-fg-muted: var(--ideo-neutral-600);
+  --ui-border: var(--ideo-neutral-200);
+  --ui-border-strong: var(--ideo-neutral-600);
+}
+
+[data-theme="dark"] {
+  --ui-surface: var(--ideo-neutral-900);
+  --ui-surface-raised: var(--ideo-lavender-50);
+  --ui-fg: var(--ideo-neutral-50);
+  --ui-fg-body: var(--ideo-neutral-50);
+  --ui-fg-muted: var(--ideo-neutral-350);
+  --ui-border: var(--ideo-neutral-850);
+  --ui-border-strong: var(--ideo-neutral-600);
+}
+
+/*
+ * About us page
+ * ---------------------------------------------------------------------------
+ * Figma (Dev Hand-off): 1920 993:27900, 951 993:26074, 768 993:27298,
+ * 466 993:25413, 375 993:26644. Mobile and tablet values are fixed per frame;
+ * from 1024px (desktop layout) values scale linearly to the 1920 frame:
+ *   min + (max - min) * (100vw - 1024px) / 896
+ * where "min" is the 951 frame's value.
+ */
+:root {
+  --about-section-y: 3rem; /* 48 */
+  --about-hero-pt: 7.5rem; /* 120 */
+  --about-hero-gap: 1.5rem; /* 24 */
+  --about-h1-fs: 2.25rem; /* 36 / 46 Bold */
+  --about-h1-lh: 2.875rem;
+  --about-h2-fs: 2.25rem; /* 36 / 46 Medium: every section heading below 768 */
+  --about-h2-lh: 2.875rem;
+  --about-display-fs: 2.25rem; /* philosophy + journey headings (80 / 90 at 1920) */
+  --about-display-lh: 2.875rem;
+  --about-lead-fs: 1rem; /* 16 / 26 section paragraphs */
+  --about-lead-lh: 1.625rem;
+  --about-intro-fs: 1rem; /* hero intro: 16 / 26 */
+  --about-intro-lh: 1.625rem;
+  --about-portrait-text-gap: 1rem; /* team name and role: 16 below 951, 2 from 951 */
+  --ideo-surface-card: #1f1f1f; /* surface/default: "Explore careers" card */
+  --ideo-pink-400: #e37eb2; /* icon/brand: journey stage numbers */
+  --ideo-team-bg: #cfd3bb; /* team portrait backdrop */
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --about-section-y: 5rem; /* 80 */
+    --about-hero-pt: 8.75rem; /* 140 */
+    --about-h1-fs: 4rem; /* 64 / 74 */
+    --about-h1-lh: 4.625rem;
+    --about-h2-fs: 3rem; /* 48 / 58 */
+    --about-h2-lh: 3.625rem;
+    --about-display-fs: 3rem;
+    --about-display-lh: 3.625rem;
+    --about-lead-fs: 1.25rem; /* 20 / 30 */
+    --about-lead-lh: 1.875rem;
+    --about-intro-fs: 1.5rem; /* 768 frame: 24 / 34 */
+    --about-intro-lh: 2.125rem;
+  }
+}
+
+@media (min-width: 59.4375rem) {
+  :root {
+    --about-intro-fs: 1rem; /* 951 frame: 16 / 26, two columns */
+    --about-intro-lh: 1.625rem;
+    --about-portrait-text-gap: 0.125rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --about-section-y: clamp(5rem, calc(5rem + 40 * (100vw - 64rem) / 896), 7.5rem); /* 80 to 120 */
+    --about-hero-pt: clamp(8.75rem, calc(8.75rem + 60 * (100vw - 64rem) / 896), 12.5rem); /* 140 to 200 */
+    --about-hero-gap: clamp(1.5rem, calc(1.5rem + 40 * (100vw - 64rem) / 896), 4rem); /* 24 to 64 */
+    --about-h1-fs: clamp(4rem, calc(4rem + 48 * (100vw - 64rem) / 896), 7rem); /* 64 to 112 */
+    --about-h1-lh: clamp(4.625rem, calc(4.625rem + 46.96 * (100vw - 64rem) / 896), 7.56rem); /* 74 to 120.96 */
+    --about-h2-fs: clamp(3rem, calc(3rem + 16 * (100vw - 64rem) / 896), 4rem); /* 48 to 64 */
+    --about-h2-lh: clamp(3.625rem, calc(3.625rem + 16 * (100vw - 64rem) / 896), 4.625rem); /* 58 to 74 */
+    --about-display-fs: clamp(3rem, calc(3rem + 32 * (100vw - 64rem) / 896), 5rem); /* 48 to 80 */
+    --about-display-lh: clamp(3.625rem, calc(3.625rem + 32 * (100vw - 64rem) / 896), 5.625rem); /* 58 to 90 */
+    --about-lead-fs: clamp(1.25rem, calc(1.25rem + 4 * (100vw - 64rem) / 896), 1.5rem); /* 20 to 24 */
+    --about-lead-lh: clamp(1.875rem, calc(1.875rem + 4 * (100vw - 64rem) / 896), 2.125rem); /* 30 to 34 */
+    --about-intro-fs: var(--about-lead-fs);
+    --about-intro-lh: var(--about-lead-lh);
+  }
+}
+
+/*
+ * Work listing
+ * ---------------------------------------------------------------------------
+ * Figma frames: 375 529:18557, 466 529:18579, 768 529:18603, 951 529:18623
+ * (three columns of "Projects-Card small") and 1920 529:17787 (canvas of
+ * "Projects-Card", 1024px and up). Values are the frames' own, unrounded.
+ * The 466-951 cards are the small card scaled x1.105 in Figma, hence the
+ * fractional type sizes.
+ */
+:root {
+  --work-card-w: 15.5253rem; /* 248.405 */
+  --work-img-w: 15.4762rem; /* 247.619 */
+  --work-img-h: 10rem; /* 160 */
+  --work-img-r: 0.5714rem; /* 9.143 */
+  --work-label-gap: 0.7732rem; /* 12.371 image to name */
+  --work-title-fs: 0.875rem; /* 14 / 24 Bold */
+  --work-title-lh: 1.5rem;
+  --work-meta-fs: 0.75rem; /* 12 / 22 */
+  --work-meta-lh: 1.375rem;
+  --work-col-step: 18.6503rem; /* 298.405 column to column */
+  --work-col-top: 5.4375rem; /* 87 left column top */
+  --work-col-stagger: 3.125rem; /* 50 each column starts this much lower */
+  --work-card-gap: 6.25rem; /* 100 between cards in a column */
+  /* Card top to the next card's top: image + gap + title line + card gap */
+  --work-pitch: calc(var(--work-img-h) + var(--work-label-gap) + var(--work-title-lh) + var(--work-card-gap));
+}
+
+@media (min-width: 30rem) {
+  :root {
+    --work-card-w: 17.0996rem; /* 273.593 */
+    --work-img-w: 17.0454rem; /* 272.727 */
+    --work-img-h: 11.014rem; /* 176.224 */
+    --work-img-r: 0.6294rem; /* 10.07 */
+    --work-label-gap: 0.8516rem; /* 13.625 */
+    --work-title-fs: 0.9638rem; /* 15.42 / 26.434 Bold */
+    --work-title-lh: 1.6521rem;
+    --work-meta-fs: 0.8261rem; /* 13.217 / 24.231 */
+    --work-meta-lh: 1.5144rem;
+    --work-col-step: 21.7871rem; /* 348.593 (466 frame) */
+    --work-col-top: 7.7814rem; /* 124.502 */
+    --work-col-stagger: 3.4419rem; /* 55.07 */
+    --work-card-gap: 7.1919rem; /* 115.07 */
+  }
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --work-col-step: 23.3496rem; /* 373.593 (768 frame) */
+    --work-card-gap: 6.25rem; /* 100 */
+  }
+}
+
+@media (min-width: 59.4375rem) {
+  :root {
+    --work-col-step: 24.9121rem; /* 398.593 (951 frame) */
+    --work-col-top: -4.7186rem; /* -75.498: the 951 frame starts mid-scroll */
+    --work-card-gap: 9.375rem; /* 150 */
+  }
 }
