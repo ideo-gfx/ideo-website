@@ -266,10 +266,10 @@ export const pricingPlans: PricingPlan[] = [
   },
 ];
 
-/* PLACEHOLDER: both Figma team cards use the same name and role. */
-export const team = [
+/* One profile card next to the careers card (user asked 2026-12-08 to drop the
+   duplicate second profile). */
+export const team: { name: string; role: string; img: string; position?: string }[] = [
   { name: "GURUPRAKASH", role: "Founder · Design lead", img: img("team-1.png") },
-  { name: "GURUPRAKASH", role: "Founder · Design lead", img: img("team-2.png"), position: "center 20%" },
 ];
 
 export const homeAssets = {

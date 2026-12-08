@@ -40,7 +40,7 @@ export function HomeTeam() {
               </figcaption>
             </figure>
           ))}
-          <div className="careers" style={{ "--reveal-index": 2 } as CSSProperties} data-reveal>
+          <div className="careers" style={{ "--reveal-index": team.length } as CSSProperties} data-reveal>
             <p className="careers__eyebrow">/ / HIRING</p>
             <h3 className="careers__title">EXPLORE CAREERS</h3>
             <p className="careers__text">
