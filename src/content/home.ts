@@ -127,6 +127,9 @@ export type HomeProject = {
   inset?: boolean;
 };
 
+/** Label of the cursor that follows the pointer over a Selected Work card. */
+export const workCursorLabel = "View Case Study";
+
 export const homeProjects: HomeProject[] = [
   {
     title: "SMITH & CRAFT",

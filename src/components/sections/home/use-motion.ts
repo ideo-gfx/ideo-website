@@ -72,3 +72,67 @@ export function useScrollProgress(ref: RefObject<HTMLElement | null>) {
   }, [ref]);
   return progress;
 }
+
+/**
+ * Custom cursor for an area: while a fine pointer is over an element matching
+ * `selector` inside `scope`, the `cursor` element follows it (eased) and gets
+ * `is-active`. Snaps without easing under reduced motion.
+ */
+export function useFollowCursor(
+  scope: RefObject<HTMLElement | null>,
+  cursor: RefObject<HTMLElement | null>,
+  selector: string,
+) {
+  useEffect(() => {
+    const root = scope.current;
+    const el = cursor.current;
+    if (!root || !el) return undefined;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return undefined;
+    const reduced = window.matchMedia(reducedQuery).matches;
+
+    let tx = 0;
+    let ty = 0;
+    let x = 0;
+    let y = 0;
+    let frame = 0;
+    let active = false;
+
+    const render = () => {
+      frame = 0;
+      x += (tx - x) * (reduced ? 1 : 0.25);
+      y += (ty - y) * (reduced ? 1 : 0.25);
+      el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+      if (Math.abs(tx - x) > 0.1 || Math.abs(ty - y) > 0.1) frame = requestAnimationFrame(render);
+    };
+    const setActive = (on: boolean) => {
+      if (on === active) return;
+      active = on;
+      el.classList.toggle("is-active", on);
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const over = (e.target as Element | null)?.closest(selector);
+      tx = e.clientX;
+      ty = e.clientY;
+      if (over && !active) {
+        // Appear at the pointer, not slide in from the last position.
+        x = tx;
+        y = ty;
+      }
+      setActive(Boolean(over));
+      if (!frame) frame = requestAnimationFrame(render);
+    };
+    const onLeave = () => setActive(false);
+    const onScroll = () => setActive(false);
+
+    root.addEventListener("pointermove", onMove);
+    root.addEventListener("pointerleave", onLeave);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      root.removeEventListener("pointermove", onMove);
+      root.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [scope, cursor, selector]);
+}

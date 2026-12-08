@@ -8,3 +8,4 @@ export { HomeShowreel } from "./showreel";
 export { HomeTeam } from "./team";
 export { HomeTestimonials } from "./testimonials";
 export { HomeWorks } from "./works";
+export { WorkCursorArea } from "./work-cursor";

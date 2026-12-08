@@ -878,10 +878,60 @@
       opacity var(--home-dur) var(--home-ease-out),
       transform var(--home-dur) var(--home-ease-out);
   }
-  .project:hover .project__cta,
+  /* Static label now only for keyboard focus; mouse users get the follow cursor. */
   .project:focus-visible .project__cta {
     opacity: 1;
     transform: none;
+  }
+
+  /* "View Case Study" cursor over the card image (fine pointers only). */
+  .works__cursor-area {
+    width: 100%;
+  }
+  .work-cursor {
+    display: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .works__cursor-area .project__media {
+      cursor: none;
+    }
+    .work-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--home-r-sm);
+      background: var(--home-text-on-dark);
+      color: var(--home-text-primary);
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      scale: 0.6;
+      transition:
+        opacity 200ms var(--home-ease-out),
+        scale 300ms var(--home-ease-out);
+    }
+    .work-cursor.is-active {
+      opacity: 1;
+      scale: 1;
+    }
+    .work-cursor__arrow {
+      color: var(--home-pink-500);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .work-cursor {
+      transition: none;
+    }
   }
   .project__meta {
     display: flex;

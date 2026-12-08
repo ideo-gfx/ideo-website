@@ -3,7 +3,9 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import { Button } from "@/components/ui";
-import { homeProjects, type HomeProject } from "@/content/home";
+import { homeProjects, workCursorLabel, type HomeProject } from "@/content/home";
+
+import { WorkCursorArea } from "./work-cursor";
 
 /* Case studies for these projects are not built yet, so every card opens the Work listing. */
 function ProjectCard({ p, order }: { p: HomeProject; order: number }) {
@@ -24,7 +26,7 @@ function ProjectCard({ p, order }: { p: HomeProject; order: number }) {
       >
         {p.inset ? <span className="project__inset">{image}</span> : image}
         <span className="project__cta" aria-hidden="true">
-          View case ↗
+          {workCursorLabel} ↗
         </span>
       </div>
       <div className="project__meta">
@@ -48,18 +50,20 @@ export function HomeWorks() {
             goals and user needs
           </span>
         </h2>
-        <div className="works__grid">
-          <div className="works__col works__col--left">
-            {left.map((p) => (
-              <ProjectCard key={p.title} p={p} order={homeProjects.indexOf(p)} />
-            ))}
+        <WorkCursorArea>
+          <div className="works__grid">
+            <div className="works__col works__col--left">
+              {left.map((p) => (
+                <ProjectCard key={p.title} p={p} order={homeProjects.indexOf(p)} />
+              ))}
+            </div>
+            <div className="works__col works__col--right">
+              {right.map((p) => (
+                <ProjectCard key={p.title} p={p} order={homeProjects.indexOf(p)} />
+              ))}
+            </div>
           </div>
-          <div className="works__col works__col--right">
-            {right.map((p) => (
-              <ProjectCard key={p.title} p={p} order={homeProjects.indexOf(p)} />
-            ))}
-          </div>
-        </div>
+        </WorkCursorArea>
         <Button href="/work" variant="secondary" size="lg">
           View all cases
         </Button>

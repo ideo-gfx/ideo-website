@@ -119,7 +119,9 @@ marquee `#0D0D0D`. Text on light `#171717` / `#5C5C5C`; on dark `#F7F7F5` / `#CF
 - **What We Do:** four tabs (arrow/Home/End keys). Autoplay runs continuously through every service,
   Design → Build → Branding → Marketing, 6 s each, then loops. It does **not** pause on hover, focus or off screen.
 - **Show reel:** grows on scroll; click opens a `<dialog>` player (placeholder until `REEL_SRC` is set).
-- **Project cards:** image zoom + "View case ↗" on hover.
+- **Project cards:** image zoom on hover. Over a card image the mouse cursor becomes a "View Case Study ↗"
+  button that follows the pointer (`work-cursor.tsx`, `useFollowCursor`); only on mouse/trackpad, only over the
+  image. Keyboard focus shows a static "View Case Study ↗" label instead.
 - **Testimonials:** carousel with arrows, dots, swipe, keys, 7 s autoplay.
 - **How We Work:** all five cards rest dark (`#1F1F1F`); the hovered/focused/tapped card straightens, lifts and
   fades to brand pink, then fades back.
@@ -179,3 +181,4 @@ the logo's mark is built from raster gradient layers.
 | 2026-12-08 | Logo: blurry 158 × 56 PNG replaced with an SVG exported from Figma `838:48631`. Master SVG and 4000 px transparent PNG delivered separately.                          |
 | 2026-12-08 | How We Work: no card is pink by default; only the hovered/focused card turns pink (card 2's static pink removed).                                                     |
 | 2026-12-08 | What We Do autoplay never pauses (hover, focus, off screen); loops Design → Marketing. Still off under reduced motion.                                                |
+| 2026-12-08 | Selected Work: cursor turns into a "View Case Study ↗" button over each card image (light chip, pink arrow, eased follow).                                            |
