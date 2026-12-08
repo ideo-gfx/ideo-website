@@ -60,11 +60,7 @@ export function HomeServices() {
           </span>
         </h2>
 
-        <div
-          data-theme="light"
-          className="svc-panel"
-          data-reveal
-        >
+        <div data-theme="light" className="svc-panel" data-reveal>
           <div className="svc-tabs" role="tablist" aria-label="Service categories">
             {categories.map((c, i) => (
               <button
