@@ -1,10 +1,9 @@
-/* eslint-disable @next/next/no-img-element -- decorative SVG glow */
 import Image from "next/image";
 import type { CSSProperties } from "react";
 
 import { Button } from "@/components/ui";
 import { siteConfig } from "@/config/site";
-import { homeAssets, team } from "@/content/home";
+import { team } from "@/content/home";
 
 export function HomeTeam() {
   return (
@@ -33,7 +32,7 @@ export function HomeTeam() {
                   style={{ objectPosition: m.position ?? "center top" }}
                 />
               </div>
-              <img src={homeAssets.teamGlow} alt="" className="member__glow" aria-hidden="true" />
+              <div className="member__shade" aria-hidden="true" />
               <figcaption className="member__caption">
                 <span className="member__name">{m.name}</span>
                 <span className="member__role">{m.role}</span>

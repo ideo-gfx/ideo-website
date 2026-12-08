@@ -285,5 +285,4 @@ export const homeAssets = {
   google: img("google.svg"),
   arrowLeft: img("arrow-left.svg"),
   arrowRight: img("arrow-right.svg"),
-  teamGlow: img("team-glow.svg"),
 };

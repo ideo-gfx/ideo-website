@@ -1250,17 +1250,18 @@
     gap: 21px;
   }
 
+  /* Photo fills the whole card; a bottom gradient carries the name + role. */
   .member {
     position: relative;
     height: 496px;
     margin: 0;
     border-radius: 30px;
     overflow: hidden;
+    isolation: isolate;
   }
   .member__photo {
-    position: relative;
-    height: 431px;
-    border-radius: var(--home-r-xl);
+    position: absolute;
+    inset: 0;
     overflow: hidden;
     background: #cfd3bb;
   }
@@ -1273,19 +1274,23 @@
   .member:hover .member__photo img {
     transform: scale(1.05);
   }
-  .member__glow {
+  .member__shade {
     position: absolute;
-    left: -96px;
-    top: 372px;
-    width: 647px;
-    max-width: none;
-    height: 215px;
+    inset: auto 0 0;
+    height: 55%;
+    background: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0) 0%,
+      rgb(0 0 0 / 0.35) 40%,
+      rgb(0 0 0 / 0.85) 100%
+    );
     pointer-events: none;
   }
   .member__caption {
     position: absolute;
     left: 30px;
-    top: 420px;
+    right: 30px;
+    bottom: 26px;
     display: flex;
     flex-direction: column;
   }
