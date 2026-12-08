@@ -5,8 +5,9 @@ import { cn } from "@/lib/cn";
 
 /**
  * IDEO Graphics logo (white wordmark, for dark backgrounds).
- * TODO: replace the 1x PNG exported from Figma (838:48631) with the master
- * SVG once supplied; the Figma logo is built from raster layers.
+ * SVG exported from Figma (838:48631): vector wordmark and vector clip shapes;
+ * the mark's gradient fills are embedded high-res images (as in Figma).
+ * Full-quality master + 4000px PNG are in project files /brand.
  */
 export function Logo({
   className,
@@ -21,11 +22,12 @@ export function Logo({
   return (
     <Link href="/" aria-label="IDEO Graphics, home" className={cn("inline-flex shrink-0", className)}>
       <Image
-        src="/brand/ideo-logo-white.png"
+        src="/brand/ideo-logo-white.svg"
         alt="IDEO Graphics"
         width={158}
         height={56}
         preload={preload}
+        unoptimized
         className={cn("w-auto", imageClassName)}
       />
     </Link>
