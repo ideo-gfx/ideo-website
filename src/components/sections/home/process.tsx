@@ -13,7 +13,7 @@ export function HomeProcess() {
           {processSteps.map((s, i) => (
             <li
               key={s.title}
-              className={`pcard ${"highlight" in s && s.highlight ? "pcard--brand" : ""}`}
+              className="pcard"
               style={{ "--rot": `${s.rotate}deg`, "--offset": `${s.offset}px`, "--reveal-index": i } as CSSProperties}
               data-reveal
               tabIndex={0}

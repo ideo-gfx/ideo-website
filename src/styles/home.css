@@ -1078,16 +1078,17 @@
     transition:
       rotate 450ms var(--home-ease-out),
       translate 450ms var(--home-ease-out),
-      box-shadow 450ms var(--home-ease-out);
+      box-shadow 450ms var(--home-ease-out),
+      background-color 350ms var(--home-ease-out);
   }
+  /* All cards are dark; only the hovered/focused card turns pink (user, 2026-12-08). */
   .pcard:hover,
-  .pcard:focus-visible {
+  .pcard:focus-visible,
+  .pcard:active {
     rotate: 0deg;
     translate: 0 -12px;
     box-shadow: 0 28px 40px rgba(0, 0, 0, 0.55);
-  }
-  .pcard--brand {
-    background: var(--home-pink-500);
+    background-color: var(--home-pink-500);
   }
   .pcard__num {
     font-size: var(--home-fs-7xl);

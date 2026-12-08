@@ -218,7 +218,6 @@ export const processSteps = [
     text: "We organise content and features, map user journeys, and establish the experience direction.",
     rotate: 2,
     offset: 20,
-    highlight: true,
   },
   {
     title: "Wireframe & Prototype",
