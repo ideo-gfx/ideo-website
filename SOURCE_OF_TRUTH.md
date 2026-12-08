@@ -118,7 +118,10 @@ marquee `#0D0D0D`. Text on light `#171717` / `#5C5C5C`; on dark `#F7F7F5` / `#CF
 - **Navbar:** hides on scroll down, shows on scroll up; Service dropdown; full-screen menu on small screens.
 - **What We Do:** four tabs (arrow/Home/End keys). Autoplay runs continuously through every service,
   Design → Build → Branding → Marketing, 6 s each, then loops. It does **not** pause on hover, focus or off screen.
-- **Show reel:** grows on scroll; click opens a `<dialog>` player (placeholder until `REEL_SRC` is set).
+- **Show reel:** scrolling down into the section holds page scrolling, glides the section to the top of the
+  viewport and expands the reel to full screen (1.1 s ease-in-out, `useScrollLockedExpand`); scrolling is released
+  once it is full screen. Resets when the section is fully below the viewport again. Off under reduced motion.
+  Click opens a `<dialog>` player (placeholder until `REEL_SRC` is set).
 - **Project cards:** image zoom on hover. Over a card image the mouse cursor becomes a "View Case Study ↗"
   button that follows the pointer (`work-cursor.tsx`, `useFollowCursor`); only on mouse/trackpad, only over the
   image. Keyboard focus shows a static "View Case Study ↗" label instead.
@@ -182,3 +185,4 @@ the logo's mark is built from raster gradient layers.
 | 2026-12-08 | How We Work: no card is pink by default; only the hovered/focused card turns pink (card 2's static pink removed).                                                     |
 | 2026-12-08 | What We Do autoplay never pauses (hover, focus, off screen); loops Design → Marketing. Still off under reduced motion.                                                |
 | 2026-12-08 | Selected Work: cursor turns into a "View Case Study ↗" button over each card image (light chip, pink arrow, eased follow).                                            |
+| 2026-12-08 | Show reel: scroll-locked expand to full screen, scrolling released once full screen (replaces the scroll-scale placeholder).                                          |

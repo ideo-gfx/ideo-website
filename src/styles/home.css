@@ -668,9 +668,14 @@
   /* =========================================================
    Showreel
    ========================================================= */
+  /* --reel-p (0 → 1) is driven by useScrollLockedExpand: the section grows to the
+     viewport height and the poster to full-bleed while page scrolling is held. */
   .showreel {
+    --reel-p: 0;
+    --reel-h0: clamp(560px, 50vw, 961px);
+    --reel-w0: min(830px, 86vw);
     position: relative;
-    height: clamp(560px, 50vw, 961px);
+    height: calc(var(--reel-h0) + (100svh - var(--reel-h0)) * var(--reel-p));
     overflow: hidden;
   }
   .showreel__text {
@@ -690,13 +695,12 @@
   .showreel__poster {
     position: absolute;
     left: 50%;
-    top: 24%;
-    width: min(830px, 86vw);
-    aspect-ratio: 830 / 498;
-    transform-origin: center center;
-    border-radius: var(--home-r-lg);
+    top: calc(24% * (1 - var(--reel-p)));
+    width: calc(var(--reel-w0) + (100% - var(--reel-w0)) * var(--reel-p));
+    height: calc(var(--reel-w0) * 498 / 830 + (100% - var(--reel-w0) * 498 / 830) * var(--reel-p));
+    transform: translateX(-50%);
+    border-radius: calc(var(--home-r-lg) * (1 - var(--reel-p)));
     overflow: hidden;
-    will-change: transform;
   }
   .showreel__poster img {
     width: 100%;

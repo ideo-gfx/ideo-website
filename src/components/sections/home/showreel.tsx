@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { homeAssets } from "@/content/home";
 
-import { usePrefersReducedMotion, useScrollProgress } from "./use-motion";
+import { useScrollLockedExpand } from "./use-motion";
 
 /* PLACEHOLDER: no reel video exists yet. The poster opens a dialog that says so;
    drop the video URL into REEL_SRC when it is ready. */
@@ -14,13 +14,10 @@ const REEL_SRC = "";
 export function HomeShowreel() {
   const sectionRef = useRef<HTMLElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const progress = useScrollProgress(sectionRef);
-  const reduced = usePrefersReducedMotion();
+  // Scrolling into the section holds the page while the reel grows to fill the
+  // viewport, then releases it (see useScrollLockedExpand).
+  const grow = useScrollLockedExpand(sectionRef);
   const [open, setOpen] = useState(false);
-
-  // Placeholder "scroll to enlarge": grows the poster as the section passes centre.
-  const grow = reduced ? 0 : Math.max(0, Math.min(1, (progress - 0.3) / 0.4));
-  const scale = 1 + grow * 0.35;
 
   useEffect(() => {
     const d = dialogRef.current;
@@ -30,7 +27,13 @@ export function HomeShowreel() {
   }, [open]);
 
   return (
-    <section ref={sectionRef} data-theme="light" className="showreel section-light" aria-label="Show reel">
+    <section
+      ref={sectionRef}
+      data-theme="light"
+      className={`showreel section-light ${grow >= 1 ? "is-full" : ""}`}
+      style={{ "--reel-p": grow } as CSSProperties}
+      aria-label="Show reel"
+    >
       <div className="showreel__text marquee" aria-hidden="true">
         <div className="marquee-track" style={{ "--marquee-duration": "24s" } as CSSProperties}>
           <span>WATCH SHOW REEL&nbsp;</span>
@@ -40,14 +43,8 @@ export function HomeShowreel() {
         </div>
       </div>
 
-      <button
-        type="button"
-        className="showreel__poster"
-        style={{ transform: `translateX(-50%) scale(${scale})` }}
-        onClick={() => setOpen(true)}
-        aria-haspopup="dialog"
-      >
-        <Image src={homeAssets.showreel} alt="" fill sizes="(max-width: 965px) 86vw, 830px" />
+      <button type="button" className="showreel__poster" onClick={() => setOpen(true)} aria-haspopup="dialog">
+        <Image src={homeAssets.showreel} alt="" fill sizes="100vw" />
         <span className="showreel__play" aria-hidden="true">
           <svg width="28" height="28" viewBox="0 0 24 24">
             <path d="M8 5v14l11-7z" fill="currentColor" />

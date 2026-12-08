@@ -136,3 +136,131 @@ export function useFollowCursor(
     };
   }, [scope, cursor, selector]);
 }
+
+const SCROLL_KEYS = new Set(["ArrowDown", "PageDown", "End", " ", "Spacebar"]);
+const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+/**
+ * Scroll-locked expand for a section (show reel).
+ * When the user scrolls down into the section, page scrolling is held, the
+ * page glides so the section's top meets the viewport top, and `progress`
+ * animates 0 → 1 over `duration`. Scrolling is released once it reaches 1.
+ * The section resets to 0 (quietly) only when it is fully below the viewport
+ * again, so it replays on the next pass. Disabled under reduced motion.
+ */
+export function useScrollLockedExpand(ref: RefObject<HTMLElement | null>, duration = 1100) {
+  const [progress, setProgress] = useState(0);
+  const reduced = usePrefersReducedMotion();
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reduced) return undefined;
+
+    let state: "idle" | "running" | "done" = "idle";
+    let lockY = 0;
+    let lastY = window.scrollY;
+    let frame = 0;
+    let touchY = 0;
+
+    const jump = (y: number) => window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
+
+    const run = () => {
+      state = "running";
+      const startY = window.scrollY;
+      const targetY = startY + el.getBoundingClientRect().top;
+      lockY = startY;
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - t0) / duration);
+        const e = easeInOutCubic(t);
+        lockY = startY + (targetY - startY) * e;
+        jump(lockY);
+        setProgress(e);
+        if (t < 1) {
+          frame = requestAnimationFrame(step);
+        } else {
+          frame = 0;
+          state = "done";
+          lastY = window.scrollY;
+        }
+      };
+      frame = requestAnimationFrame(step);
+    };
+
+    // Is the section where a downward scroll should start the expansion?
+    const inTriggerZone = () => {
+      const r = el.getBoundingClientRect();
+      return r.top <= window.innerHeight * 0.35 && r.bottom > 0;
+    };
+
+    const intentDown = (e: Event) => {
+      if (state === "running") {
+        e.preventDefault();
+        return;
+      }
+      if (state === "idle" && inTriggerZone()) {
+        e.preventDefault();
+        run();
+      }
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (state === "running") e.preventDefault();
+      else if (e.deltaY > 0) intentDown(e);
+    };
+    const onTouchStart = (e: TouchEvent) => {
+      touchY = e.touches[0]?.clientY ?? 0;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (state === "running") {
+        e.preventDefault();
+        return;
+      }
+      const y = e.touches[0]?.clientY ?? 0;
+      if (touchY - y > 4) intentDown(e);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
+      if (
+        state === "running" &&
+        (SCROLL_KEYS.has(e.key) || e.key === "ArrowUp" || e.key === "PageUp" || e.key === "Home")
+      ) {
+        e.preventDefault();
+      } else if (SCROLL_KEYS.has(e.key) && !e.shiftKey) {
+        intentDown(e);
+      }
+    };
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (state === "running") {
+        // Scrollbar drags or momentum can't move the page mid-transition.
+        if (Math.abs(y - lockY) > 1) jump(lockY);
+        return;
+      }
+      const r = el.getBoundingClientRect();
+      if (state === "idle" && y > lastY && r.top <= 0 && r.bottom > 0) run();
+      if (state === "done" && r.top >= window.innerHeight) {
+        state = "idle";
+        setProgress(0);
+      }
+      lastY = y;
+    };
+
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [ref, reduced, duration]);
+
+  return reduced ? 0 : progress;
+}
