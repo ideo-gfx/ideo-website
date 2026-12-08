@@ -1299,12 +1299,14 @@
     color: var(--home-text-on-dark-secondary);
   }
 
+  /* Careers card copy scales with the card (wider since the 2-card layout),
+     using the existing home type sizes. */
   .careers {
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
-    padding: 24px;
+    padding: clamp(24px, 3.34vw, 64px);
     border-radius: 20px;
     background: var(--home-surface-card-dark);
     color: #fff;
@@ -1314,21 +1316,21 @@
     background: #262626;
   }
   .careers__eyebrow {
-    font-size: 12px;
-    line-height: 22px;
-    margin-bottom: 23px;
-  }
-  .careers__title {
-    font-size: 32px;
-    line-height: 42px;
-    font-weight: 400;
-    margin-bottom: 11px;
-  }
-  .careers__text {
     font-size: 14px;
     line-height: 24px;
-    max-width: 343px;
-    margin-bottom: 50px;
+    margin-bottom: clamp(16px, 1.25vw, 24px);
+  }
+  .careers__title {
+    font-size: var(--home-fs-6xl);
+    line-height: 1.156;
+    font-weight: 400;
+    margin-bottom: clamp(12px, 1.04vw, 20px);
+  }
+  .careers__text {
+    font-size: var(--home-fs-2xl);
+    line-height: 1.417;
+    max-width: 660px;
+    margin-bottom: clamp(32px, 2.5vw, 48px);
   }
   .careers__cta {
     font-weight: 700;
