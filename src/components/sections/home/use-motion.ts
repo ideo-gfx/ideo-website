@@ -137,16 +137,17 @@ export function useFollowCursor(
   }, [scope, cursor, selector]);
 }
 
-const SCROLL_KEYS = new Set(["ArrowDown", "PageDown", "End", " ", "Spacebar"]);
+const DOWN_KEYS = new Set(["ArrowDown", "PageDown", "End", " ", "Spacebar"]);
+const UP_KEYS = new Set(["ArrowUp", "PageUp", "Home"]);
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 /**
- * Scroll-locked expand for a section (show reel).
- * When the user scrolls down into the section, page scrolling is held, the
- * page glides so the section's top meets the viewport top, and `progress`
- * animates 0 → 1 over `duration`. Scrolling is released once it reaches 1.
- * The section resets to 0 (quietly) only when it is fully below the viewport
- * again, so it replays on the next pass. Disabled under reduced motion.
+ * Scroll-locked expand / collapse for a section (show reel).
+ * - Scrolling down into the section: page scrolling is held, the page glides so
+ *   the section top meets the viewport top, and `progress` animates 0 → 1.
+ * - Scrolling up at the top of the expanded section: scrolling is held again and
+ *   the same animation plays in reverse (1 → 0), gliding the page back up.
+ * Scrolling is released when each transition ends. Disabled under reduced motion.
  */
 export function useScrollLockedExpand(ref: RefObject<HTMLElement | null>, duration = 1100) {
   const [progress, setProgress] = useState(0);
@@ -156,7 +157,7 @@ export function useScrollLockedExpand(ref: RefObject<HTMLElement | null>, durati
     const el = ref.current;
     if (!el || reduced) return undefined;
 
-    let state: "idle" | "running" | "done" = "idle";
+    let state: "small" | "running" | "full" = "small";
     let lockY = 0;
     let lastY = window.scrollY;
     let frame = 0;
@@ -164,10 +165,14 @@ export function useScrollLockedExpand(ref: RefObject<HTMLElement | null>, durati
 
     const jump = (y: number) => window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
 
-    const run = () => {
+    const run = (to: 0 | 1) => {
       state = "running";
+      const from = to === 1 ? 0 : 1;
       const startY = window.scrollY;
-      const targetY = startY + el.getBoundingClientRect().top;
+      const sectionTop = startY + el.getBoundingClientRect().top;
+      // Expand: glide to the section top. Collapse: glide back to where the
+      // expansion started (section top at ~30% of the viewport).
+      const targetY = to === 1 ? sectionTop : Math.max(0, sectionTop - window.innerHeight * 0.3);
       lockY = startY;
       const t0 = performance.now();
       const step = (now: number) => {
@@ -175,38 +180,42 @@ export function useScrollLockedExpand(ref: RefObject<HTMLElement | null>, durati
         const e = easeInOutCubic(t);
         lockY = startY + (targetY - startY) * e;
         jump(lockY);
-        setProgress(e);
+        setProgress(from + (to - from) * e);
         if (t < 1) {
           frame = requestAnimationFrame(step);
         } else {
           frame = 0;
-          state = "done";
+          state = to === 1 ? "full" : "small";
           lastY = window.scrollY;
         }
       };
       frame = requestAnimationFrame(step);
     };
 
-    // Is the section where a downward scroll should start the expansion?
-    const inTriggerZone = () => {
+    const canExpand = () => {
       const r = el.getBoundingClientRect();
-      return r.top <= window.innerHeight * 0.35 && r.bottom > 0;
+      return state === "small" && r.top <= window.innerHeight * 0.35 && r.bottom > 0;
+    };
+    const canCollapse = () => {
+      const r = el.getBoundingClientRect();
+      return state === "full" && r.top >= -window.innerHeight * 0.5 && r.top < window.innerHeight;
     };
 
-    const intentDown = (e: Event) => {
+    const intent = (dir: 1 | -1, e: Event) => {
       if (state === "running") {
         e.preventDefault();
-        return;
-      }
-      if (state === "idle" && inTriggerZone()) {
+      } else if (dir === 1 && canExpand()) {
         e.preventDefault();
-        run();
+        run(1);
+      } else if (dir === -1 && canCollapse()) {
+        e.preventDefault();
+        run(0);
       }
     };
 
     const onWheel = (e: WheelEvent) => {
       if (state === "running") e.preventDefault();
-      else if (e.deltaY > 0) intentDown(e);
+      else if (e.deltaY !== 0) intent(e.deltaY > 0 ? 1 : -1, e);
     };
     const onTouchStart = (e: TouchEvent) => {
       touchY = e.touches[0]?.clientY ?? 0;
@@ -216,20 +225,16 @@ export function useScrollLockedExpand(ref: RefObject<HTMLElement | null>, durati
         e.preventDefault();
         return;
       }
-      const y = e.touches[0]?.clientY ?? 0;
-      if (touchY - y > 4) intentDown(e);
+      const d = touchY - (e.touches[0]?.clientY ?? 0);
+      if (Math.abs(d) > 4) intent(d > 0 ? 1 : -1, e);
     };
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
-      if (
-        state === "running" &&
-        (SCROLL_KEYS.has(e.key) || e.key === "ArrowUp" || e.key === "PageUp" || e.key === "Home")
-      ) {
-        e.preventDefault();
-      } else if (SCROLL_KEYS.has(e.key) && !e.shiftKey) {
-        intentDown(e);
-      }
+      const down = DOWN_KEYS.has(e.key) && !(e.key === " " && e.shiftKey);
+      const up = UP_KEYS.has(e.key) || (e.key === " " && e.shiftKey);
+      if (down) intent(1, e);
+      else if (up) intent(-1, e);
     };
     const onScroll = () => {
       const y = window.scrollY;
@@ -239,9 +244,10 @@ export function useScrollLockedExpand(ref: RefObject<HTMLElement | null>, durati
         return;
       }
       const r = el.getBoundingClientRect();
-      if (state === "idle" && y > lastY && r.top <= 0 && r.bottom > 0) run();
-      if (state === "done" && r.top >= window.innerHeight) {
-        state = "idle";
+      if (state === "small" && y > lastY && r.top <= 0 && r.bottom > 0) run(1);
+      else if (state === "full" && y < lastY && r.top > 0 && r.top < window.innerHeight) run(0);
+      else if (state === "full" && r.top >= window.innerHeight) {
+        state = "small";
         setProgress(0);
       }
       lastY = y;

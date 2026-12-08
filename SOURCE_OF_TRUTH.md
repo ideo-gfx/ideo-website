@@ -120,7 +120,8 @@ marquee `#0D0D0D`. Text on light `#171717` / `#5C5C5C`; on dark `#F7F7F5` / `#CF
   Design → Build → Branding → Marketing, 6 s each, then loops. It does **not** pause on hover, focus or off screen.
 - **Show reel:** scrolling down into the section holds page scrolling, glides the section to the top of the
   viewport and expands the reel to full screen (1.1 s ease-in-out, `useScrollLockedExpand`); scrolling is released
-  once it is full screen. Resets when the section is fully below the viewport again. Off under reduced motion.
+  once it is full screen. Scrolling up at the expanded reel plays the same animation in reverse (scroll held, reel
+  shrinks back to its card size, page glides up), then releases. Off under reduced motion.
   Click opens a `<dialog>` player (placeholder until `REEL_SRC` is set).
 - **Project cards:** image zoom on hover. Over a card image the mouse cursor becomes a "View Case Study ↗"
   button that follows the pointer (`work-cursor.tsx`, `useFollowCursor`); only on mouse/trackpad, only over the
@@ -186,3 +187,4 @@ the logo's mark is built from raster gradient layers.
 | 2026-12-08 | What We Do autoplay never pauses (hover, focus, off screen); loops Design → Marketing. Still off under reduced motion.                                                |
 | 2026-12-08 | Selected Work: cursor turns into a "View Case Study ↗" button over each card image (light chip, pink arrow, eased follow).                                            |
 | 2026-12-08 | Show reel: scroll-locked expand to full screen, scrolling released once full screen (replaces the scroll-scale placeholder).                                          |
+| 2026-12-08 | Show reel: scrolling up reverses the expand (same animation, scroll held until it is small again).                                                                    |
