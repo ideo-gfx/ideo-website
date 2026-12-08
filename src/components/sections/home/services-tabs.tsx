@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 
 import { Button } from "@/components/ui";
 import { homeAssets, homeServiceCategories as categories } from "@/content/home";
@@ -10,27 +10,20 @@ import { usePrefersReducedMotion } from "./use-motion";
 
 const AUTOPLAY_MS = 6000;
 
-/** "What We Do" tabbed services panel with autoplay progress bars. */
+/**
+ * "What We Do" tabbed services panel. Autoplay runs continuously through every
+ * service, Design → Build → Branding → Marketing, then loops back to Design.
+ * It does not pause on hover, focus or when off screen (user, 2026-12-08);
+ * it only stops for prefers-reduced-motion.
+ */
 export function HomeServices() {
   const [cat, setCat] = useState(0);
   const [svc, setSvc] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [inView, setInView] = useState(false);
   const reduced = usePrefersReducedMotion();
-  const panelRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const category = categories[cat];
-  const autoplay = !reduced && inView;
-
-  // Only autoplay while the panel is on screen.
-  useEffect(() => {
-    const el = panelRef.current;
-    if (!el || !("IntersectionObserver" in window)) return undefined;
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.4 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+  const autoplay = !reduced;
 
   const selectCat = (i: number) => {
     setCat(i);
@@ -68,13 +61,8 @@ export function HomeServices() {
         </h2>
 
         <div
-          ref={panelRef}
           data-theme="light"
           className="svc-panel"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onFocus={() => setPaused(true)}
-          onBlur={() => setPaused(false)}
           data-reveal
         >
           <div className="svc-tabs" role="tablist" aria-label="Service categories">
@@ -116,7 +104,7 @@ export function HomeServices() {
                       className={`svc-progress__fill ${i < svc ? "is-done" : ""} ${i === svc ? "is-current" : ""}`}
                       style={{
                         animationDuration: `${AUTOPLAY_MS}ms`,
-                        animationPlayState: autoplay && !paused ? "running" : "paused",
+                        animationPlayState: autoplay ? "running" : "paused",
                         ...(autoplay ? {} : i === svc ? { animation: "none", width: "100%" } : {}),
                       }}
                       onAnimationEnd={i === svc ? advance : undefined}
