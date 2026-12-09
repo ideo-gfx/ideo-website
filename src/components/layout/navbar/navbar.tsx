@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 
 import {
   ArrowUpRightIcon,
@@ -27,6 +27,15 @@ import type { Link as NavLink, NavItem } from "@/types/content";
 
 // Figma: rgba(0,0,0,.3) with a background blur of 20 (CSS blur is half of Figma's radius).
 const glass = "rounded-md bg-nav-glass text-on-nav backdrop-blur-[10px]";
+
+// Not in Figma (user asked 2026-12-09): soft light fill on hover/focus, readable on light and dark pages.
+const navHover =
+  "transition-colors duration-(--duration-base) ease-standard hover:bg-on-nav/15 focus-visible:bg-on-nav/15";
+
+/** Close a menu when any link inside it is clicked, even one to the current page. */
+const closeOnLinkClick = (close: () => void) => (event: MouseEvent) => {
+  if ((event.target as Element).closest("a")) close();
+};
 
 type NavbarProps = {
   items: NavItem[];
@@ -73,7 +82,7 @@ function DesktopNav({ items, contact }: { items: NavItem[]; contact: NavLink }) 
   }, [open]);
 
   return (
-    <div ref={rootRef} className="hidden flex-col gap-2 md:flex">
+    <div ref={rootRef} className="hidden flex-col gap-2 md:flex" onClick={closeOnLinkClick(() => setOpen(false))}>
       <nav aria-label="Main" className={cn(glass, "flex items-center justify-between p-3")}>
         <div className="flex items-center gap-6">
           <Logo imageClassName="h-13 lg:h-14" preload />
@@ -86,16 +95,26 @@ function DesktopNav({ items, contact }: { items: NavItem[]; contact: NavLink }) 
                     aria-expanded={open}
                     aria-controls={panelId}
                     onClick={() => setOpen((value) => !value)}
-                    className="flex items-center gap-1 rounded-sm py-1.5 pr-1.5 pl-3 text-md font-regular"
+                    className={cn(
+                      "flex items-center gap-1 rounded-sm py-1.5 pr-1.5 pl-3 text-md font-regular",
+                      navHover,
+                      open && "bg-on-nav/15",
+                    )}
                   >
                     {item.label}
                     {/* Chevron is drawn on the desktop states only */}
-                    <ChevronDownIcon size={14} className={cn("hidden lg:block", open && "rotate-180")} />
+                    <ChevronDownIcon
+                      size={14}
+                      className={cn(
+                        "hidden transition-transform duration-(--duration-base) ease-standard lg:block",
+                        open && "rotate-180",
+                      )}
+                    />
                   </button>
                 ) : (
                   <Link
                     href={item.href}
-                    className="flex items-center rounded-sm py-1.5 pr-1.5 pl-3 text-md font-regular"
+                    className={cn("flex items-center rounded-sm py-1.5 pr-1.5 pl-3 text-md font-regular", navHover)}
                   >
                     {item.label}
                   </Link>
@@ -125,7 +144,10 @@ function DesktopNav({ items, contact }: { items: NavItem[]; contact: NavLink }) 
                   <ul className="flex flex-col gap-1.5 text-xs font-medium lg:text-md lg:font-regular">
                     {group.links.map((link) => (
                       <li key={link.label}>
-                        <Link href={link.href} className="lg:whitespace-nowrap">
+                        <Link
+                          href={link.href}
+                          className="underline decoration-transparent underline-offset-4 transition-colors duration-(--duration-base) ease-standard hover:decoration-current focus-visible:decoration-current lg:whitespace-nowrap"
+                        >
                           {link.label}
                         </Link>
                       </li>
@@ -182,7 +204,7 @@ function MobileNav({ items, contact }: { items: NavItem[]; contact: NavLink }) {
   const close = () => setView("closed");
 
   return (
-    <nav aria-label="Main" className="flex flex-col gap-2 md:hidden">
+    <nav aria-label="Main" className="flex flex-col gap-2 md:hidden" onClick={closeOnLinkClick(close)}>
       {/* Bar: Navbar small (closed) / Navbar small-expanded (open) */}
       <div className={cn(glass, "flex items-center justify-between", open ? "h-14 px-3" : "p-3")}>
         {subItem ? (
