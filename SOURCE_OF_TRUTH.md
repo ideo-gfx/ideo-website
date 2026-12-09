@@ -124,9 +124,9 @@ marquee `#0D0D0D`. Text on light `#171717` / `#5C5C5C`; on dark `#F7F7F5` / `#CF
   once it is full screen. Scrolling up at the expanded reel plays the same animation in reverse (scroll held, reel
   shrinks back to its card size, page glides up), then releases. Off under reduced motion.
   Click opens a `<dialog>` player (placeholder until `REEL_SRC` is set).
-- **Project cards:** image zoom on hover. Over a card image the mouse cursor becomes a "View Case Study ↗"
+- **Project cards:** image zoom on hover. Over a card image the mouse cursor becomes a "View ↗"
   button that follows the pointer (`work-cursor.tsx`, `useFollowCursor`); only on mouse/trackpad, only over the
-  image. Keyboard focus shows a static "View Case Study ↗" label instead.
+  image. Keyboard focus shows a static "View ↗" label instead.
 - **Testimonials:** carousel with arrows, dots, swipe, keys, 7 s autoplay.
 - **How We Work:** all five cards rest dark (`#1F1F1F`); the hovered/focused/tapped card straightens, lifts and
   fades to brand pink, then fades back.
@@ -191,3 +191,4 @@ the logo's mark is built from raster gradient layers.
 | 2026-12-08 | Show reel: scrolling up reverses the expand (same animation, scroll held until it is small again).                                                                      |
 | 2026-12-09 | Hero "Trusted by" logo strip slowed from 20 s to 40 s per loop (~48 px/s), slower than the Figma spec.                                                                  |
 | 2026-12-09 | Show reel: small frame reduced to 30vw (max 576 px, was 830 px) and centred; expand only starts when the frame reaches the screen centre (reference: squared-media.nl). |
+| 2026-12-09 | Selected Work cursor label shortened to "View ↗".                                                                                                                       |

@@ -127,8 +127,8 @@ export type HomeProject = {
   inset?: boolean;
 };
 
-/** Label of the cursor that follows the pointer over a Selected Work card. */
-export const workCursorLabel = "View Case Study";
+/** Label of the cursor that follows the pointer over a Selected Work card (user, 2026-12-09: "View"). */
+export const workCursorLabel = "View";
 
 export const homeProjects: HomeProject[] = [
   {
