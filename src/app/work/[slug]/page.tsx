@@ -46,12 +46,14 @@ export default async function WorkDetailsPage({ params }: PageProps<"/work/[slug
             <CaseImage image={project.identityImage} aspect={IDENTITY_ASPECT} radius="case" preload />
           </div>
           <CaseDisciplines items={project.disciplines} />
-          {project.story.map(({ block, image }) => (
-            <Fragment key={block.title}>
-              <CaseStory {...block} />
-              {image && <CaseImage image={image} aspect={image.frame} radius="3xl" />}
-            </Fragment>
-          ))}
+          <div className="flex flex-col gap-(--case-story-gap)">
+            {project.story.map(({ block, image }, index) => (
+              <Fragment key={block.title}>
+                <CaseStory index={index + 1} {...block} />
+                {image && <CaseImage image={image} aspect={image.frame} radius="3xl" />}
+              </Fragment>
+            ))}
+          </div>
         </div>
       </article>
 

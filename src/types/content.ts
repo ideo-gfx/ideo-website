@@ -48,11 +48,19 @@ export type CaseDiscipline = {
   label: string;
 };
 
-/** A titled block of copy on a case study ("The brief", "Our approach", "The result"). */
+/**
+ * One narrative section of a case study (Project brief, Challenge, Approach,
+ * Design process, Solution, Results). Only `title` and `paragraphs` are
+ * required; the rest lets a long case study break up its text.
+ */
 export type CaseStoryBlock = {
   title: string;
   /** One entry per paragraph. */
   paragraphs: string[];
+  /** Short bullet points shown after the paragraphs. */
+  points?: string[];
+  /** Numbered steps (e.g. the design process), shown as a grid of cards. */
+  steps?: { title: string; text: string }[];
 };
 
 /**
