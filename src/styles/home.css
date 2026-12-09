@@ -673,7 +673,9 @@
   .showreel {
     --reel-p: 0;
     --reel-h0: clamp(560px, 50vw, 961px);
-    --reel-w0: min(830px, 86vw);
+    /* Small frame ~30% of the viewport width (reference: squared-media.nl reel). */
+    --reel-w0: clamp(280px, 30vw, 576px);
+    --reel-hf0: calc(var(--reel-w0) * 498 / 830);
     position: relative;
     height: calc(var(--reel-h0) + (100svh - var(--reel-h0)) * var(--reel-p));
     overflow: hidden;
@@ -695,9 +697,9 @@
   .showreel__poster {
     position: absolute;
     left: 50%;
-    top: calc(24% * (1 - var(--reel-p)));
+    top: calc((50% - var(--reel-hf0) / 2) * (1 - var(--reel-p)));
     width: calc(var(--reel-w0) + (100% - var(--reel-w0)) * var(--reel-p));
-    height: calc(var(--reel-w0) * 498 / 830 + (100% - var(--reel-w0) * 498 / 830) * var(--reel-p));
+    height: calc(var(--reel-hf0) + (100% - var(--reel-hf0)) * var(--reel-p));
     transform: translateX(-50%);
     border-radius: calc(var(--home-r-lg) * (1 - var(--reel-p)));
     overflow: hidden;

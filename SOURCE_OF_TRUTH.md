@@ -118,7 +118,8 @@ marquee `#0D0D0D`. Text on light `#171717` / `#5C5C5C`; on dark `#F7F7F5` / `#CF
 - **Navbar:** hides on scroll down, shows on scroll up; Service dropdown; full-screen menu on small screens.
 - **What We Do:** four tabs (arrow/Home/End keys). Autoplay runs continuously through every service,
   Design → Build → Branding → Marketing, 6 s each, then loops. It does **not** pause on hover, focus or off screen.
-- **Show reel:** scrolling down into the section holds page scrolling, glides the section to the top of the
+- **Show reel:** small frame (30vw, max 576 px, centred on the "WATCH SHOW REEL" text). When its centre reaches the
+  viewport centre, scrolling down holds page scrolling, glides the section to the top of the
   viewport and expands the reel to full screen (1.1 s ease-in-out, `useScrollLockedExpand`); scrolling is released
   once it is full screen. Scrolling up at the expanded reel plays the same animation in reverse (scroll held, reel
   shrinks back to its card size, page glides up), then releases. Off under reduced motion.
@@ -173,19 +174,20 @@ the logo's mark is built from raster gradient layers.
 
 ## 11. Decisions log
 
-| Date       | Decision                                                                                                                                                              |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-11-26 | Build the website rather than fix the Figma file first. Home page first built in React + Vite.                                                                        |
-| 2026-11-26 | Motion is placeholder-only, kept in one place. Typos fixed in code. Pricing CTA + back-to-top added.                                                                  |
-| 2026-12-03 | Full Next.js site replaces the Vite app on `main`; home page ported into it.                                                                                          |
-| 2026-12-08 | `main` = production, `preview` = review. Fixes go to `preview`; `main` only after approval. Home fixes are based on main's Next.js home page, not `review/home-page`. |
-| 2026-12-08 | Team: second (duplicate) profile card removed; careers card widened to fill the row at the same height.                                                               |
-| 2026-12-08 | Careers card copy scaled up (title 6XL, body 2XL) to fill the wider card.                                                                                             |
-| 2026-12-08 | Profile photo fills the whole card with a bottom black gradient behind name + role (old SVG glow dropped).                                                            |
-| 2026-12-08 | Logo: blurry 158 × 56 PNG replaced with an SVG exported from Figma `838:48631`. Master SVG and 4000 px transparent PNG delivered separately.                          |
-| 2026-12-08 | How We Work: no card is pink by default; only the hovered/focused card turns pink (card 2's static pink removed).                                                     |
-| 2026-12-08 | What We Do autoplay never pauses (hover, focus, off screen); loops Design → Marketing. Still off under reduced motion.                                                |
-| 2026-12-08 | Selected Work: cursor turns into a "View Case Study ↗" button over each card image (light chip, pink arrow, eased follow).                                            |
-| 2026-12-08 | Show reel: scroll-locked expand to full screen, scrolling released once full screen (replaces the scroll-scale placeholder).                                          |
-| 2026-12-08 | Show reel: scrolling up reverses the expand (same animation, scroll held until it is small again).                                                                    |
-| 2026-12-09 | Hero "Trusted by" logo strip slowed from 20 s to 40 s per loop (~48 px/s), slower than the Figma spec.                                                                |
+| Date       | Decision                                                                                                                                                                |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-26 | Build the website rather than fix the Figma file first. Home page first built in React + Vite.                                                                          |
+| 2026-11-26 | Motion is placeholder-only, kept in one place. Typos fixed in code. Pricing CTA + back-to-top added.                                                                    |
+| 2026-12-03 | Full Next.js site replaces the Vite app on `main`; home page ported into it.                                                                                            |
+| 2026-12-08 | `main` = production, `preview` = review. Fixes go to `preview`; `main` only after approval. Home fixes are based on main's Next.js home page, not `review/home-page`.   |
+| 2026-12-08 | Team: second (duplicate) profile card removed; careers card widened to fill the row at the same height.                                                                 |
+| 2026-12-08 | Careers card copy scaled up (title 6XL, body 2XL) to fill the wider card.                                                                                               |
+| 2026-12-08 | Profile photo fills the whole card with a bottom black gradient behind name + role (old SVG glow dropped).                                                              |
+| 2026-12-08 | Logo: blurry 158 × 56 PNG replaced with an SVG exported from Figma `838:48631`. Master SVG and 4000 px transparent PNG delivered separately.                            |
+| 2026-12-08 | How We Work: no card is pink by default; only the hovered/focused card turns pink (card 2's static pink removed).                                                       |
+| 2026-12-08 | What We Do autoplay never pauses (hover, focus, off screen); loops Design → Marketing. Still off under reduced motion.                                                  |
+| 2026-12-08 | Selected Work: cursor turns into a "View Case Study ↗" button over each card image (light chip, pink arrow, eased follow).                                              |
+| 2026-12-08 | Show reel: scroll-locked expand to full screen, scrolling released once full screen (replaces the scroll-scale placeholder).                                            |
+| 2026-12-08 | Show reel: scrolling up reverses the expand (same animation, scroll held until it is small again).                                                                      |
+| 2026-12-09 | Hero "Trusted by" logo strip slowed from 20 s to 40 s per loop (~48 px/s), slower than the Figma spec.                                                                  |
+| 2026-12-09 | Show reel: small frame reduced to 30vw (max 576 px, was 830 px) and centred; expand only starts when the frame reaches the screen centre (reference: squared-media.nl). |

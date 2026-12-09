@@ -149,7 +149,11 @@ const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2
  *   the same animation plays in reverse (1 → 0), gliding the page back up.
  * Scrolling is released when each transition ends. Disabled under reduced motion.
  */
-export function useScrollLockedExpand(ref: RefObject<HTMLElement | null>, duration = 1100) {
+export function useScrollLockedExpand(
+  ref: RefObject<HTMLElement | null>,
+  frameRef: RefObject<HTMLElement | null>,
+  duration = 1100,
+) {
   const [progress, setProgress] = useState(0);
   const reduced = usePrefersReducedMotion();
 
@@ -171,8 +175,9 @@ export function useScrollLockedExpand(ref: RefObject<HTMLElement | null>, durati
       const startY = window.scrollY;
       const sectionTop = startY + el.getBoundingClientRect().top;
       // Expand: glide to the section top. Collapse: glide back to where the
-      // expansion started (section top at ~30% of the viewport).
-      const targetY = to === 1 ? sectionTop : Math.max(0, sectionTop - window.innerHeight * 0.3);
+      // expansion started (small frame centred in the viewport).
+      const smallCentre = collapsedHeight() / 2;
+      const targetY = to === 1 ? sectionTop : Math.max(0, sectionTop + smallCentre - window.innerHeight / 2);
       lockY = startY;
       const t0 = performance.now();
       const step = (now: number) => {
@@ -192,10 +197,21 @@ export function useScrollLockedExpand(ref: RefObject<HTMLElement | null>, durati
       frame = requestAnimationFrame(step);
     };
 
-    const canExpand = () => {
-      const r = el.getBoundingClientRect();
-      return state === "small" && r.top <= window.innerHeight * 0.35 && r.bottom > 0;
+    // Height of the section when collapsed (read from its CSS --reel-h0).
+    const collapsedHeight = () => {
+      const probe = document.createElement("div");
+      probe.style.height = "var(--reel-h0)";
+      el.appendChild(probe);
+      const h = probe.offsetHeight;
+      probe.remove();
+      return h;
     };
+    // The frame's centre has reached the viewport centre.
+    const frameAtCentre = () => {
+      const f = (frameRef.current ?? el).getBoundingClientRect();
+      return f.top + f.height / 2 <= window.innerHeight / 2 + 1 && el.getBoundingClientRect().bottom > 0;
+    };
+    const canExpand = () => state === "small" && frameAtCentre();
     const canCollapse = () => {
       const r = el.getBoundingClientRect();
       return state === "full" && r.top >= -window.innerHeight * 0.5 && r.top < window.innerHeight;
@@ -213,9 +229,17 @@ export function useScrollLockedExpand(ref: RefObject<HTMLElement | null>, durati
       }
     };
 
+    // Would this downward scroll carry the frame centre past the viewport centre?
+    const wouldReachCentre = (dy: number) => {
+      const f = (frameRef.current ?? el).getBoundingClientRect();
+      return state === "small" && f.top + f.height / 2 - dy <= window.innerHeight / 2 && f.bottom > 0;
+    };
     const onWheel = (e: WheelEvent) => {
       if (state === "running") e.preventDefault();
-      else if (e.deltaY !== 0) intent(e.deltaY > 0 ? 1 : -1, e);
+      else if (e.deltaY > 0 && wouldReachCentre(e.deltaY)) {
+        e.preventDefault();
+        run(1);
+      } else if (e.deltaY !== 0) intent(e.deltaY > 0 ? 1 : -1, e);
     };
     const onTouchStart = (e: TouchEvent) => {
       touchY = e.touches[0]?.clientY ?? 0;
@@ -244,7 +268,7 @@ export function useScrollLockedExpand(ref: RefObject<HTMLElement | null>, durati
         return;
       }
       const r = el.getBoundingClientRect();
-      if (state === "small" && y > lastY && r.top <= 0 && r.bottom > 0) run(1);
+      if (state === "small" && y > lastY && frameAtCentre()) run(1);
       else if (state === "full" && y < lastY && r.top > 0 && r.top < window.innerHeight) run(0);
       else if (state === "full" && r.top >= window.innerHeight) {
         state = "small";
@@ -266,7 +290,7 @@ export function useScrollLockedExpand(ref: RefObject<HTMLElement | null>, durati
       window.removeEventListener("scroll", onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [ref, reduced, duration]);
+  }, [ref, frameRef, reduced, duration]);
 
   return reduced ? 0 : progress;
 }

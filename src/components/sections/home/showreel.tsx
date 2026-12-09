@@ -16,7 +16,8 @@ export function HomeShowreel() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   // Scrolling into the section holds the page while the reel grows to fill the
   // viewport, then releases it (see useScrollLockedExpand).
-  const grow = useScrollLockedExpand(sectionRef);
+  const posterRef = useRef<HTMLButtonElement>(null);
+  const grow = useScrollLockedExpand(sectionRef, posterRef);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
