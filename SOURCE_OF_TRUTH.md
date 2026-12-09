@@ -188,3 +188,4 @@ the logo's mark is built from raster gradient layers.
 | 2026-12-08 | Selected Work: cursor turns into a "View Case Study ↗" button over each card image (light chip, pink arrow, eased follow).                                            |
 | 2026-12-08 | Show reel: scroll-locked expand to full screen, scrolling released once full screen (replaces the scroll-scale placeholder).                                          |
 | 2026-12-08 | Show reel: scrolling up reverses the expand (same animation, scroll held until it is small again).                                                                    |
+| 2026-12-09 | Hero "Trusted by" logo strip slowed from 20 s to 40 s per loop (~48 px/s), slower than the Figma spec. |

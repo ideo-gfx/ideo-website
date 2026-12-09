@@ -45,7 +45,7 @@ export function HomeHero() {
             <span className="clients__label">TRUSTED BY</span>
             <span className="clients__divider" aria-hidden="true" />
             <div className="clients__viewport marquee" aria-label="Clients">
-              <div className="marquee-track clients__track" style={{ "--marquee-duration": "20s" } as CSSProperties}>
+              <div className="marquee-track clients__track" style={{ "--marquee-duration": "40s" } as CSSProperties}>
                 {[0, 1].map((copy) => (
                   <div className="clients__set" key={copy} aria-hidden={copy === 1 || undefined}>
                     {clientLogos.map((logo) => (
