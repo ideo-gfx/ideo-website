@@ -119,3 +119,13 @@ Normalised in the build (tell us if any should go the other way):
 - `src/content/projects.ts`, `src/types/content.ts`
 - `src/styles/tokens.css`, `src/app/globals.css` (tokens, `fold` breakpoint, radii)
 - `src/app/sitemap.ts` (case study URLs)
+
+## 8. Roomier story layout (2026-12-09, requested by the owner)
+
+The narrative sections now depart from Figma on purpose, to fit longer case studies:
+
+- Six sections supported: Project brief, Challenge, Approach, Design process, Solution, Results. A section can add bullet `points` and numbered `steps` (`CaseStoryBlock` in `src/types/content.ts`).
+- From 951px: label column 220 → 340px (was 240 → 560px) that stays in view while the section scrolls; copy column about 980px at 1920 (was 810px). Paragraphs stop at 80 characters per line.
+- Space between sections 64 / 96 / 96 → 160px (mobile / tablet / 951 → 1920), with a thin rule and a "01"… number on each section.
+- Body copy 16/28, 18/30, up to 22/36 at 1920 (was 26/39), with 16–24px between paragraphs. Headings 24 / 32 / 30 → 44px.
+- Challenge, Design process and Solution use draft copy for Hasta La Pista until the real case study is supplied.

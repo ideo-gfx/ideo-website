@@ -134,18 +134,22 @@
   --case-summary-lh: 1.625rem;
   --case-summary-gap: 1.5rem; /* summary to service tags */
   --case-cta-gap: 1.5rem; /* metadata to "Visit the website" */
-  --case-h2-fs: 1.5rem; /* 24 / 34 "The brief" */
-  --case-h2-lh: 2.125rem;
-  --case-body-fs: 1rem; /* 16 / 26 */
-  --case-body-lh: 1.625rem;
-  --case-block-gap: 1rem; /* heading to paragraph (stacked) */
-  --case-aside: 100%;
   --case-disc-fs: 1.5rem; /* 24 / 34 discipline title */
   --case-disc-lh: 2.125rem;
   --case-disc-gap: 0.75rem; /* title to label */
   --case-disc-col-gap: 2rem;
   --case-disc-pt: 1.875rem;
   --case-disc-pb: 1.875rem;
+  /* Story sections (Project brief … Results), widened 2026-12-09 on request */
+  --case-story-gap: 4rem; /* 64 between sections */
+  --case-story-pt: 2rem; /* 32 rule to heading */
+  --case-story-col-gap: 1.25rem; /* 20 heading to copy (stacked) */
+  --case-story-aside: 100%;
+  --case-h2-fs: 1.5rem; /* 24 / 34 */
+  --case-h2-lh: 2.125rem;
+  --case-body-fs: 1rem; /* 16 / 28 */
+  --case-body-lh: 1.75rem;
+  --case-para-gap: 1rem; /* 16 between paragraphs */
 }
 
 @media (min-width: 48rem) {
@@ -158,14 +162,17 @@
     --case-title-lh: 4.625rem;
     --case-summary-fs: 1.125rem; /* 18 / 28 */
     --case-summary-lh: 1.75rem;
-    --case-h2-fs: 1.875rem; /* 30 / 40 */
-    --case-h2-lh: 2.5rem;
-    --case-body-fs: 1.125rem; /* 18 / 28 */
-    --case-body-lh: 1.75rem;
-    --case-block-gap: 1.5rem; /* 24 */
     --case-disc-col-gap: 1.5rem; /* 24, three columns */
     --case-disc-pt: 1.25rem; /* 20 */
     --case-disc-pb: 1.25rem;
+    --case-story-gap: 6rem; /* 96 */
+    --case-story-pt: 2.5rem; /* 40 */
+    --case-story-col-gap: 1.5rem; /* 24 */
+    --case-h2-fs: 2rem; /* 32 / 42 */
+    --case-h2-lh: 2.625rem;
+    --case-body-fs: 1.125rem; /* 18 / 30 */
+    --case-body-lh: 1.875rem;
+    --case-para-gap: 1.25rem; /* 20 */
   }
 }
 
@@ -191,18 +198,21 @@
     ); /* 26 to 39.15 */
     --case-summary-gap: clamp(1.5rem, calc(1.5rem + 25 * (100vw - 59.4375rem) / 969), 3.0625rem); /* 24 to 49 */
     --case-cta-gap: clamp(1.5rem, calc(1.5rem + 6 * (100vw - 59.4375rem) / 969), 1.875rem); /* 24 to 30 */
-    --case-h2-fs: clamp(1.875rem, calc(1.875rem + 18 * (100vw - 59.4375rem) / 969), 3rem); /* 30 to 48 */
-    --case-h2-lh: clamp(2.5rem, calc(2.5rem + 17.6 * (100vw - 59.4375rem) / 969), 3.6rem); /* 40 to 57.6 */
-    --case-body-fs: clamp(1.125rem, calc(1.125rem + 8 * (100vw - 59.4375rem) / 969), 1.625rem); /* 18 to 26 */
-    --case-body-lh: clamp(1.75rem, calc(1.75rem + 11 * (100vw - 59.4375rem) / 969), 2.4375rem); /* 28 to 39 */
-    --case-block-gap: clamp(3rem, calc(3rem + 22 * (100vw - 59.4375rem) / 969), 4.375rem); /* 48 to 70 */
-    --case-aside: clamp(15rem, calc(15rem + 320 * (100vw - 59.4375rem) / 969), 35rem); /* 240 to 560 */
     --case-disc-fs: clamp(1.5rem, calc(1.5rem + 24 * (100vw - 59.4375rem) / 969), 3rem); /* 24 to 48 */
     --case-disc-lh: clamp(2.125rem, calc(2.125rem + 24 * (100vw - 59.4375rem) / 969), 3.625rem); /* 34 to 58 */
     --case-disc-gap: clamp(0.75rem, calc(0.75rem + 18 * (100vw - 59.4375rem) / 969), 1.875rem); /* 12 to 30 */
     --case-disc-col-gap: clamp(1.5rem, calc(1.5rem + 26 * (100vw - 59.4375rem) / 969), 3.125rem); /* 24 to 50 */
     --case-disc-pt: clamp(1.25rem, calc(1.25rem + 26 * (100vw - 59.4375rem) / 969), 2.875rem); /* 20 to 46 */
     --case-disc-pb: clamp(1.25rem, calc(1.25rem + 28 * (100vw - 59.4375rem) / 969), 3rem); /* 20 to 48 */
+    --case-story-gap: clamp(6rem, calc(6rem + 64 * (100vw - 59.4375rem) / 969), 10rem); /* 96 to 160 */
+    --case-story-pt: clamp(2.5rem, calc(2.5rem + 16 * (100vw - 59.4375rem) / 969), 3.5rem); /* 40 to 56 */
+    --case-story-col-gap: clamp(3rem, calc(3rem + 72 * (100vw - 59.4375rem) / 969), 7.5rem); /* 48 to 120 */
+    --case-story-aside: clamp(13.75rem, calc(13.75rem + 120 * (100vw - 59.4375rem) / 969), 21.25rem); /* 220 to 340 */
+    --case-h2-fs: clamp(1.875rem, calc(1.875rem + 14 * (100vw - 59.4375rem) / 969), 2.75rem); /* 30 to 44 */
+    --case-h2-lh: clamp(2.5rem, calc(2.5rem + 14 * (100vw - 59.4375rem) / 969), 3.375rem); /* 40 to 54 */
+    --case-body-fs: clamp(1.125rem, calc(1.125rem + 4 * (100vw - 59.4375rem) / 969), 1.375rem); /* 18 to 22 */
+    --case-body-lh: clamp(1.875rem, calc(1.875rem + 6 * (100vw - 59.4375rem) / 969), 2.25rem); /* 30 to 36 */
+    --case-para-gap: clamp(1.25rem, calc(1.25rem + 4 * (100vw - 59.4375rem) / 969), 1.5rem); /* 20 to 24 */
   }
 }
 

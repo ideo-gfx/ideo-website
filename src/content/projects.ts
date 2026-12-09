@@ -34,12 +34,29 @@ export const projects: Project[] = [
       { title: "Motion design", label: "ORIGINAL ANIMATION" },
       { title: "Illustration", label: "DESIGNS FOR ONLINE ADS" },
     ],
+    // Six narrative sections. "Project brief", "Approach" and "Results" use the
+    // Figma copy; "Challenge", "Design process" and "Solution" are DRAFT copy
+    // written from it to show the layout, to be replaced with the real case study.
     story: [
       {
         block: {
-          title: "The brief",
+          title: "Project brief",
           paragraphs: [
             "How do you build a content strategy that captures the speed, intensity and energy of Hasta La Pista? Social media assets that don’t ask for attention, they demand it. Designs that are consistent, placed with intent and fully in line with the brand vision.",
+          ],
+        },
+      },
+      {
+        block: {
+          title: "Challenge",
+          paragraphs: [
+            "Padel moves fast, and so does the feed. Hasta La Pista needed a steady weekly rhythm of tournaments, coaching news and campaigns without the brand losing its edge or its consistency along the way.",
+            "Every asset had to work on its own in a crowded timeline, and still read as part of one recognisable system across social, ads and events.",
+          ],
+          points: [
+            "New content every week, across several channels",
+            "One visual language for animation, film, ads and stills",
+            "Designs the in-house team can publish without starting from scratch",
           ],
         },
         image: {
@@ -52,9 +69,35 @@ export const projects: Project[] = [
       },
       {
         block: {
-          title: "Our approach",
+          title: "Approach",
           paragraphs: [
             "Image-first content. Every week we create content that announces tournaments, introduces coaches and gets people engaging. Lime green and black as pure visual force. Bold typography. Minimal, direct and unmistakable.",
+          ],
+        },
+      },
+      {
+        block: {
+          title: "Design process",
+          paragraphs: [
+            "We worked in short weekly cycles, so the content could keep pace with the club calendar while the system behind it grew more complete.",
+          ],
+          steps: [
+            {
+              title: "Discover",
+              text: "Workshops with the team to map the calendar, audiences and the tone of voice.",
+            },
+            { title: "Define", text: "A compact system of colour, type, grids and motion rules for every format." },
+            { title: "Design", text: "Templates and original artwork for posts, stories, ads and event screens." },
+            { title: "Deliver", text: "Weekly drops, reviewed together and published straight from the library." },
+          ],
+        },
+      },
+      {
+        block: {
+          title: "Solution",
+          paragraphs: [
+            "A flexible content system built on lime green, black and bold type, with ready-made layouts for every recurring moment: tournament announcements, coach introductions, results and campaigns.",
+            "Original animation and film carry the same rules, so a short ad, an event film and a static post all feel like one brand.",
           ],
         },
         image: {
@@ -67,7 +110,7 @@ export const projects: Project[] = [
       },
       {
         block: {
-          title: "The result",
+          title: "Results",
           paragraphs: [
             "A complete content library where Hasta La Pista can manage and publish its content. Every design is made to measure, with new assets every week.",
             "Content that fits seamlessly with a brand that knows exactly what it stands for.",
