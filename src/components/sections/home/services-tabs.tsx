@@ -8,7 +8,8 @@ import { homeAssets, homeServiceCategories as categories } from "@/content/home"
 
 import { usePrefersReducedMotion } from "./use-motion";
 
-const AUTOPLAY_MS = 6000;
+// 10 s per service (user, 2026-12-09: slower than the original 6 s).
+const AUTOPLAY_MS = 10000;
 
 /**
  * "What We Do" tabbed services panel. Autoplay runs continuously through every

@@ -117,7 +117,7 @@ marquee `#0D0D0D`. Text on light `#171717` / `#5C5C5C`; on dark `#F7F7F5` / `#CF
 
 - **Navbar:** hides on scroll down, shows on scroll up; Service dropdown; full-screen menu on small screens.
 - **What We Do:** four tabs (arrow/Home/End keys). Autoplay runs continuously through every service,
-  Design → Build → Branding → Marketing, 6 s each, then loops. It does **not** pause on hover, focus or off screen.
+  Design → Build → Branding → Marketing, 10 s each, then loops. It does **not** pause on hover, focus or off screen.
 - **Show reel:** small frame (30vw, max 576 px, centred on the "WATCH SHOW REEL" text). When its centre reaches the
   viewport centre, scrolling down holds page scrolling, glides the section to the top of the
   viewport and expands the reel to full screen (1.1 s ease-in-out, `useScrollLockedExpand`); scrolling is released
@@ -193,3 +193,4 @@ the logo's mark is built from raster gradient layers.
 | 2026-12-09 | Show reel: small frame reduced to 30vw (max 576 px, was 830 px) and centred; expand only starts when the frame reaches the screen centre (reference: squared-media.nl).                                                                                                                                     |
 | 2026-12-09 | Selected Work cursor label shortened to "View ↗".                                                                                                                                                                                                                                                           |
 | 2026-12-09 | Navbar (all pages): clicking any link (Home, Work, About, Contact, logo, menu links), including links to the current page, closes the Service dropdown; outside click and Esc still close it. Nav items get a soft light fill on hover/focus (200 ms); dropdown links get a fading underline. Not in Figma. |
+| 2026-12-09 | What We Do autoplay slowed from 6 s to 10 s per service (full loop 80 s).                                                                                                                                                                                                                                   |
