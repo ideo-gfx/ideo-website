@@ -1144,7 +1144,7 @@
   }
   .process[data-stack="on"] .pcard {
     transition: none;
-    will-change: translate, rotate;
+    will-change: translate, rotate, scale;
   }
   .process__title {
     margin-bottom: 80px;
