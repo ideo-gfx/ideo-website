@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { DotRingField } from "@/components/ui";
 import { SiteShell } from "@/components/layout/site-shell";
 import { WorkCanvas, WorkColumns } from "@/components/sections/work-listing";
 import { workListing } from "@/content/work";
@@ -26,6 +27,7 @@ export default function WorkPage() {
         aria-labelledby="work-title"
         className="@container relative h-svh overflow-clip bg-neutral-900"
       >
+        <DotRingField />
         <h1 id="work-title" className="sr-only">
           {workListing.title}
         </h1>
