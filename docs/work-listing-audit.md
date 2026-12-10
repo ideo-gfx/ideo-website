@@ -166,7 +166,7 @@ Split by whether it changes how the Figma design looks once the motion has finis
 
 **B. Changes to the Figma look, built but off until approved.** Preview them with `/work?preview=motion`.
 
-1. Cursor label that follows the pointer: "Drag" on empty canvas, "View ↗" over a card, pill style from the design system (`neutral-50` on dark, Space Grotesk). Pointer devices only.
+1. Cursor label that follows the pointer. The "VIEW ↗" button over a card is on by default (user request 2026-12-10, same button as the home page Selected Work cursor: light fill, 2px radius, spaced caps, pink arrow, native cursor hidden over cards). The "Drag" label on empty canvas stays preview-only. Pointer devices only.
 2. ~~Card image zooms 5% on hover~~ Approved and now on by default (2026-12-10), see section 5.
 3. Cards shrink slightly (to 96%) while the canvas is being dragged or flicked, and settle back when it stops.
 4. "Drag or scroll to explore" hint at the bottom of the screen, gone after the first pan.

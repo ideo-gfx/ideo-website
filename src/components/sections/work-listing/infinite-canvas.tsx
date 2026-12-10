@@ -370,9 +370,9 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, sizes, className,
   useEffect(() => {
     const root = rootRef.current;
     const cursor = cursorRef.current;
-    if (!preview || !root || !cursor || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (!root || !cursor || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const label = cursor.firstElementChild as HTMLElement;
+    const label = cursor.firstElementChild!.firstElementChild as HTMLElement;
     let raf = 0;
     const at = { x: 0, y: 0 };
     const to = { x: 0, y: 0 };
@@ -386,6 +386,13 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, sizes, className,
     };
     const onMove = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
+      const onCard = !!(event.target as Element | null)?.closest?.("a") && !("dragging" in root.dataset);
+      /* The "View" button is on for everyone; the "Drag" label elsewhere is motion-preview only. */
+      if (!onCard && !preview) {
+        shown = false;
+        delete cursor.dataset.visible;
+        return;
+      }
       const box = root.getBoundingClientRect();
       to.x = event.clientX - box.left;
       to.y = event.clientY - box.top;
@@ -394,8 +401,7 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, sizes, className,
         at.y = to.y;
         shown = true;
       }
-      const onCard = !!(event.target as Element | null)?.closest?.("a") && !("dragging" in root.dataset);
-      label.textContent = onCard ? "View ↗" : "Drag";
+      label.textContent = onCard ? "View" : "Drag";
       if (onCard) cursor.dataset.card = "";
       else delete cursor.dataset.card;
       cursor.dataset.visible = "";
@@ -456,27 +462,27 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, sizes, className,
           );
         })}
       </ul>
+      <div
+        ref={cursorRef}
+        aria-hidden
+        className="group/cursor pointer-events-none absolute top-0 left-0 z-10 hidden can-hover:block"
+      >
+        {/* Same button as the home page Selected Work cursor: light fill, spaced caps, pink arrow. */}
+        <span className="flex -translate-x-1/2 -translate-y-1/2 scale-60 items-center gap-2 rounded-[2px] bg-neutral-50 px-[18px] py-2.5 text-sm/5 font-medium tracking-[0.12em] whitespace-nowrap text-neutral-900 uppercase opacity-0 transition-[opacity,scale] duration-300 ease-(--ease-out-expo) group-data-visible/cursor:scale-100 group-data-visible/cursor:opacity-100 motion-reduce:transition-none">
+          <span>View</span>
+          <span className="text-pink-500 not-group-data-card/cursor:hidden">↗</span>
+        </span>
+      </div>
       {preview && (
-        <>
-          <div
-            ref={cursorRef}
-            aria-hidden
-            className="group/cursor pointer-events-none absolute top-0 left-0 z-10 hidden can-hover:block"
-          >
-            <span className="block -translate-x-1/2 -translate-y-1/2 scale-50 rounded-pill bg-neutral-50 px-4 py-2 text-xs font-bold whitespace-nowrap text-neutral-900 opacity-0 transition-[opacity,scale] duration-300 ease-(--ease-out-expo) group-data-visible/cursor:scale-100 group-data-visible/cursor:opacity-100 group-data-card/cursor:group-data-visible/cursor:scale-110">
-              Drag
-            </span>
-          </div>
-          <p
-            aria-hidden
-            className={cn(
-              "pointer-events-none absolute bottom-8 left-1/2 z-10 -translate-x-1/2 rounded-pill border border-neutral-50/20 bg-neutral-900/60 px-4 py-2 text-xs whitespace-nowrap text-neutral-350 backdrop-blur-md transition-[opacity,translate] duration-700 ease-(--ease-out-expo)",
-              hinted && "translate-y-4 opacity-0",
-            )}
-          >
-            Drag or scroll to explore
-          </p>
-        </>
+        <p
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute bottom-8 left-1/2 z-10 -translate-x-1/2 rounded-pill border border-neutral-50/20 bg-neutral-900/60 px-4 py-2 text-xs whitespace-nowrap text-neutral-350 backdrop-blur-md transition-[opacity,translate] duration-700 ease-(--ease-out-expo)",
+            hinted && "translate-y-4 opacity-0",
+          )}
+        >
+          Drag or scroll to explore
+        </p>
       )}
     </div>
   );

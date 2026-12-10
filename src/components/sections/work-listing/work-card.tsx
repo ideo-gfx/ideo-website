@@ -22,7 +22,13 @@ export function WorkCard({ title, meta, image, href, sizes, className }: WorkCar
   const { crop } = image;
 
   return (
-    <Link href={href} className={cn("group/work flex w-(--work-card-w) flex-col gap-(--work-label-gap)", className)}>
+    <Link
+      href={href}
+      className={cn(
+        "group/work flex w-(--work-card-w) flex-col gap-(--work-label-gap) can-hover:cursor-none",
+        className,
+      )}
+    >
       <div className="relative h-(--work-img-h) w-(--work-img-w) overflow-hidden rounded-(--work-img-r)">
         <Image
           src={image.src}
