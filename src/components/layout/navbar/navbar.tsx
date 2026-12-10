@@ -26,7 +26,7 @@ import type { Link as NavLink, NavItem } from "@/types/content";
  */
 
 // Figma: rgba(0,0,0,.3) with a background blur of 20 (CSS blur is half of Figma's radius).
-const glass = "rounded-md bg-nav-glass text-on-nav backdrop-blur-[10px]";
+const glass = "liquid-glass rounded-md text-on-nav";
 
 // Not in Figma (user asked 2026-12-09): soft light fill on hover/focus, readable on light and dark pages.
 const navHover =
