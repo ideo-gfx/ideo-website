@@ -19,7 +19,9 @@ const RISE = 0.4;
 const SHADES = [0, 16, 34, 58, 88] as const;
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
-const ease = (t: number) => t * t * (3 - 2 * t);
+/** Ease-out with a slight overshoot, so a card dips a little past its slot and settles back (the bounce). */
+const BOUNCE = 0.9;
+const easeBounce = (t: number) => 1 + (BOUNCE + 1) * (t - 1) ** 3 + BOUNCE * (t - 1) ** 2;
 
 /**
  * "How we work": on wide screens the section pins while you scroll. The five cards rise in from the bottom one after
@@ -63,7 +65,7 @@ export function HomeProcess() {
         const step = processSteps[i];
         if (!el || !step) return;
         // Each card rises from below the stage in turn, then rests in its slot in the row.
-        const t = ease(clamp01((q - i * STAGGER) / RISE));
+        const t = easeBounce(clamp01((q - i * STAGGER) / RISE));
         el.style.rotate = `${step.rotate * (1 + (1 - t) * 0.8)}deg`;
         el.style.translate = `0 calc(${1 - t} * 105vh)`;
         el.style.zIndex = String(i + 1);
