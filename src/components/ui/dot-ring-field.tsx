@@ -9,7 +9,7 @@ import { useEffect, useRef } from "react";
  * Brand colours only: neutral-600 → pink-500 → pink-400 (see tokens.css).
  * Off on touch screens and with prefers-reduced-motion.
  */
-const GAP = 18;
+const GAP = 12;
 const RADIUS = 190;
 const DECAY = 0.93;
 const REST = [92, 92, 92];
@@ -82,12 +82,12 @@ export function DotRingField({ className }: { className?: string }) {
           const [cr, cg, cb] = v < 0.5 ? mix(REST, MID, v * 2) : mix(MID, HOT, (v - 0.5) * 2);
           const x = c * GAP;
           const y = r * GAP;
-          const radius = 1 + v * 5;
+          const radius = 0.7 + v * 3;
           ctx.fillStyle = ctx.strokeStyle = `rgba(${cr},${cg},${cb},${Math.min(1, 0.25 + v * 1.1)})`;
           ctx.beginPath();
           ctx.arc(x, y, radius, 0, Math.PI * 2);
           if (v > 0.3) {
-            ctx.lineWidth = 1.5;
+            ctx.lineWidth = 1;
             ctx.stroke();
           } else {
             ctx.fill();
