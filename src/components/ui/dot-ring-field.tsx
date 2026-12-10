@@ -15,9 +15,9 @@ import { useEffect, useRef } from "react";
 const GAP = 12;
 const RADIUS = 64; /* brush radius in px */
 const FOLLOW = 0.16; /* 0-1: how fast the blob catches up with the mouse per frame */
-const FADE_MS = 1100; /* time for a lit dot to fade to ~5% while the mouse moves */
+const TRAIL_MS = 420; /* the trail behind the pointer fades out quickly */
 const IDLE_MS = 60; /* no mouse movement for this long = still */
-const IDLE_FADE_MS = 1600; /* slow fade-out once the mouse is still */
+const HEAD_FADE_MS = 1600; /* the rings around the pointer fade out slowly once it is still */
 const PINK_500 = "209,92,156"; /* --ideo-pink-500 */
 const PINK_400 = "227,126,178"; /* --ideo-pink-400 */
 const GREY = "163,163,159"; /* --ideo-neutral-400 */
@@ -92,11 +92,7 @@ export function DotRingField({ className }: { className?: string }) {
 
       /* chase the mouse, stamping along the way so fast moves leave no gaps */
       const still = now - lastMove > IDLE_MS;
-      if (hasPointer && still) {
-        /* mouse stopped: the blob stops with it, nothing new is lit */
-        sx = tx;
-        sy = ty;
-      } else if (hasPointer) {
+      if (hasPointer && !still) {
         const k = 1 - Math.pow(1 - FOLLOW, dt / 16.67);
         const nx = sx + (tx - sx) * k;
         const ny = sy + (ty - sy) * k;
@@ -106,14 +102,17 @@ export function DotRingField({ className }: { className?: string }) {
         sy = ny;
       }
 
-      const decay = Math.pow(0.05, dt / (still ? IDLE_FADE_MS : FADE_MS));
+      const trailDecay = Math.pow(0.05, dt / TRAIL_MS);
+      const headDecay = Math.pow(0.05, dt / HEAD_FADE_MS);
       ctx.clearRect(0, 0, w, h);
       let alive = hasPointer && !still;
       ctx.lineWidth = 1;
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const i = r * cols + c;
-          const v = heat[i] * decay;
+          /* only the rings still around the pointer linger; everything else is trail */
+          const nearHead = still && Math.hypot(c * GAP - sx, r * GAP - sy) < RADIUS * 1.1;
+          const v = heat[i] * (nearHead ? headDecay : trailDecay);
           if (v < 0.04) {
             heat[i] = 0;
             continue;
