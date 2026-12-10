@@ -15,7 +15,9 @@ import { useEffect, useRef } from "react";
 const GAP = 12;
 const RADIUS = 64; /* brush radius in px */
 const FOLLOW = 0.16; /* 0-1: how fast the blob catches up with the mouse per frame */
-const FADE_MS = 1100; /* time for a lit dot to fade to ~5% */
+const FADE_MS = 1100; /* time for a lit dot to fade to ~5% while the mouse moves */
+const IDLE_MS = 60; /* no mouse movement for this long = still */
+const IDLE_FADE_MS = 320; /* quick fade-out once the mouse is still */
 const PINK_500 = "209,92,156"; /* --ideo-pink-500 */
 const PINK_400 = "227,126,178"; /* --ideo-pink-400 */
 const GREY = "163,163,159"; /* --ideo-neutral-400 */
@@ -50,6 +52,7 @@ export function DotRingField({ className }: { className?: string }) {
     let hasPointer = false;
     let raf = 0;
     let last = 0;
+    let lastMove = 0;
     let visible = true;
 
     const resize = () => {
@@ -88,7 +91,12 @@ export function DotRingField({ className }: { className?: string }) {
       last = now;
 
       /* chase the mouse, stamping along the way so fast moves leave no gaps */
-      if (hasPointer) {
+      const still = now - lastMove > IDLE_MS;
+      if (hasPointer && still) {
+        /* mouse stopped: the blob stops with it, nothing new is lit */
+        sx = tx;
+        sy = ty;
+      } else if (hasPointer) {
         const k = 1 - Math.pow(1 - FOLLOW, dt / 16.67);
         const nx = sx + (tx - sx) * k;
         const ny = sy + (ty - sy) * k;
@@ -98,9 +106,9 @@ export function DotRingField({ className }: { className?: string }) {
         sy = ny;
       }
 
-      const decay = Math.pow(0.05, dt / FADE_MS);
+      const decay = Math.pow(0.05, dt / (still ? IDLE_FADE_MS : FADE_MS));
       ctx.clearRect(0, 0, w, h);
-      let alive = hasPointer && Math.hypot(tx - sx, ty - sy) > 0.5;
+      let alive = hasPointer && !still;
       ctx.lineWidth = 1;
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
@@ -135,6 +143,7 @@ export function DotRingField({ className }: { className?: string }) {
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
       const r = host.getBoundingClientRect();
+      lastMove = performance.now();
       tx = e.clientX - r.left;
       ty = e.clientY - r.top;
       if (!hasPointer) {
