@@ -21,7 +21,6 @@ type InfiniteCanvasProps = {
   /** Size of the repeating tile, as CSS lengths. */
   tileWidth: string;
   tileHeight: string;
-  reveal?: boolean;
   sizes: string;
   className?: string;
   style?: CSSProperties;
@@ -70,7 +69,7 @@ function useMotionPreview() {
  * its Figma position, so the first screen is the frame; after mount the
  * cards are positioned with transforms and wrapped around the tile.
  */
-export function InfiniteCanvas({ slots, tileWidth, tileHeight, reveal, sizes, className, style }: InfiniteCanvasProps) {
+export function InfiniteCanvas({ slots, tileWidth, tileHeight, sizes, className, style }: InfiniteCanvasProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const probeRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
@@ -451,7 +450,7 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, reveal, sizes, cl
                 className="animate-work-reveal transition-transform duration-500 ease-(--ease-out-expo) group-data-dragging/canvas:group-data-work-preview/canvas:scale-96 group-data-panning/canvas:group-data-work-preview/canvas:scale-96 motion-reduce:animate-none"
                 style={{ animationDelay: `${slot.delay}ms` }}
               >
-                <WorkCard {...slot.card} reveal={reveal} zoom={preview} sizes={sizes} />
+                <WorkCard {...slot.card} sizes={sizes} />
               </div>
             </li>
           );

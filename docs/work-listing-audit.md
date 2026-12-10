@@ -99,7 +99,7 @@ The 466–951 cards are the small component scaled ×1.105 in Figma, which is wh
 
 | Where       | Figma                                                                                                               | Build                                                                                                                                                                                                                                                                                                                 |
 | ----------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1920 cards  | Hover: Default → Variant2, Smart Animate 300ms ease-in-out. Variant2 only changes the label row from opacity 0 to 1 | Labels fade in over 300ms on hover. Also on keyboard focus, so keyboard users see the same state. On touch screens (no hover) labels stay visible                                                                                                                                                                     |
+| 1920 cards  | Hover: Default → Variant2, Smart Animate 300ms ease-in-out. Variant2 only changes the label row from opacity 0 to 1 | **Changed by request (2026-12-10):** title and tags are always visible. On hover (mouse only) the image zooms in 5% inside its rounded frame over 700ms. No hover on touch screens, so no zoom there                                                                                                                  |
 | 1920 cards  | Click → case study on 7 of the 11 visible cards                                                                     | All cards link to `/work/hasta-la-pista` (see blocker 2)                                                                                                                                                                                                                                                              |
 | Small cards | Already Variant2 (labels shown). Click → case study frame of the same width                                         | All cards link to `/work/hasta-la-pista`                                                                                                                                                                                                                                                                              |
 | Whole page  | Not drawn. User request: endless scroll in all four directions                                                      | Wheel and trackpad (both axes; Shift + wheel goes sideways), mouse drag, touch swipe with a short glide, arrow keys, Page Up/Down and Space pan the canvas. A drag never opens a card. Tabbing to a card off screen brings it to the middle. Reduced motion turns the glide off. Ctrl + wheel still zooms the browser |
@@ -131,7 +131,7 @@ New files are Figma's source images downscaled to 1600px on the long edge and sa
 1. **How the canvas is explored.** _Decided 2026-12-01 by the user: "infinity scroll in 4 sides"._ No scroll or drag is set in the Figma prototype. The canvas fills the screen and repeats endlessly in every direction (see section 5); the first screen is the frame.
 2. **No footer or CTA banner.** None of the frames show them, so the page ends after the cards. Every other page has the footer; adding it here is a one-line change if wanted.
 3. **951 frame starts mid-scroll.** Its columns begin above the top edge (−75, −20, 35) while 375–768 begin below the navbar. Built as drawn.
-4. **Label reveal on touch and keyboard** (see section 5) mirrors the hover state rather than adding a new style.
+4. **Labels always visible** (user request 2026-12-10, replacing Figma's hover-only label on the 1920 cards, and consistent with the smaller frames).
 5. **Placeholder content** (section 1).
 6. **Some 1920 images are stretched in Figma.** Five cards use a CROP fill whose crop box does not match the image's proportions, so Figma stretches the photo: hotel tablet ×1.24 wide, fashion kiosk ×1.16, laptop on plinth ×0.87, and the bridal photo on the left-edge card ×1.6 (mostly off screen). The build copies the crops exactly. Switching them to a normal cover crop is a small change once approved.
 
@@ -167,8 +167,8 @@ Split by whether it changes how the Figma design looks once the motion has finis
 **B. Changes to the Figma look, built but off until approved.** Preview them with `/work?preview=motion`.
 
 1. Cursor label that follows the pointer: "Drag" on empty canvas, "View ↗" over a card, pill style from the design system (`neutral-50` on dark, Space Grotesk). Pointer devices only.
-2. Card image zooms 5% on hover over 700ms (Figma only fades the label in).
+2. ~~Card image zooms 5% on hover~~ Approved and now on by default (2026-12-10), see section 5.
 3. Cards shrink slightly (to 96%) while the canvas is being dragged or flicked, and settle back when it stops.
 4. "Drag or scroll to explore" hint at the bottom of the screen, gone after the first pan.
 
-Kept as is: the shared navbar, the 300ms label fade on hover, every card position and size.
+Kept as is: the shared navbar, every card position and size.
