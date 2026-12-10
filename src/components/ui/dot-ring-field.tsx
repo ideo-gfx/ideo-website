@@ -3,20 +3,30 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Dot grid that opens into rings around the mouse and fades behind it.
+ * Dot grid that lights up in a soft comet trail behind the mouse.
+ * The blob chases the pointer with a lag (so it swings after fast moves), is
+ * stamped along its path so there are no gaps, and fades out slowly from the
+ * tail. Core = full rings, edge = small dots, a few grey rings scattered.
  * Sits behind the content of its parent (the parent needs `position: relative`)
  * and listens on the window, so it works under draggable canvases too.
- * Brand colours only: neutral-600 → pink-500 → pink-400 (see tokens.css).
+ * Brand colours only: pink-500 / pink-400 with neutral-400 accents (tokens.css).
  * Off on touch screens and with prefers-reduced-motion.
  */
 const GAP = 12;
-const RADIUS = 190;
-const DECAY = 0.93;
-const REST = [92, 92, 92];
-const MID = [209, 92, 156]; /* --ideo-pink-500 */
-const HOT = [227, 126, 178]; /* --ideo-pink-400 */
+const RADIUS = 64; /* brush radius in px */
+const FOLLOW = 0.16; /* 0-1: how fast the blob catches up with the mouse per frame */
+const FADE_MS = 1100; /* time for a lit dot to fade to ~5% while the mouse moves */
+const IDLE_MS = 60; /* no mouse movement for this long = still */
+const IDLE_FADE_MS = 320; /* quick fade-out once the mouse is still */
+const PINK_500 = "209,92,156"; /* --ideo-pink-500 */
+const PINK_400 = "227,126,178"; /* --ideo-pink-400 */
+const GREY = "163,163,159"; /* --ideo-neutral-400 */
 
-const mix = (a: number[], b: number[], t: number) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+/* stable per-dot random 0-1 */
+const hash = (c: number, r: number) => {
+  const x = Math.sin(c * 127.1 + r * 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
 
 export function DotRingField({ className }: { className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -35,9 +45,14 @@ export function DotRingField({ className }: { className?: string }) {
     let cols = 0;
     let rows = 0;
     let heat = new Float32Array(0);
-    let px = -9999;
-    let py = -9999;
+    let tx = 0; /* mouse */
+    let ty = 0;
+    let sx = 0; /* smoothed blob */
+    let sy = 0;
+    let hasPointer = false;
     let raf = 0;
+    let last = 0;
+    let lastMove = 0;
     let visible = true;
 
     const resize = () => {
@@ -53,48 +68,73 @@ export function DotRingField({ className }: { className?: string }) {
       heat = new Float32Array(cols * rows);
     };
 
-    const draw = () => {
+    /* light every dot within the brush around (x, y) */
+    const stamp = (x: number, y: number) => {
+      const c0 = Math.max(0, Math.floor((x - RADIUS) / GAP));
+      const c1 = Math.min(cols - 1, Math.ceil((x + RADIUS) / GAP));
+      const r0 = Math.max(0, Math.floor((y - RADIUS) / GAP));
+      const r1 = Math.min(rows - 1, Math.ceil((y + RADIUS) / GAP));
+      for (let r = r0; r <= r1; r++) {
+        for (let c = c0; c <= c1; c++) {
+          const d = Math.hypot(c * GAP - x, r * GAP - y) / RADIUS;
+          if (d >= 1) continue;
+          /* ragged edge: each dot has its own reach */
+          const v = 1 - d / (0.72 + 0.28 * hash(c, r));
+          if (v > heat[r * cols + c]) heat[r * cols + c] = Math.min(1, v * 1.5);
+        }
+      }
+    };
+
+    const draw = (now: number) => {
       raf = 0;
+      const dt = Math.min(64, last ? now - last : 16);
+      last = now;
+
+      /* chase the mouse, stamping along the way so fast moves leave no gaps */
+      const still = now - lastMove > IDLE_MS;
+      if (hasPointer && still) {
+        /* mouse stopped: the blob stops with it, nothing new is lit */
+        sx = tx;
+        sy = ty;
+      } else if (hasPointer) {
+        const k = 1 - Math.pow(1 - FOLLOW, dt / 16.67);
+        const nx = sx + (tx - sx) * k;
+        const ny = sy + (ty - sy) * k;
+        const steps = Math.max(1, Math.ceil(Math.hypot(nx - sx, ny - sy) / (RADIUS * 0.25)));
+        for (let i = 1; i <= steps; i++) stamp(sx + ((nx - sx) * i) / steps, sy + ((ny - sy) * i) / steps);
+        sx = nx;
+        sy = ny;
+      }
+
+      const decay = Math.pow(0.05, dt / (still ? IDLE_FADE_MS : FADE_MS));
       ctx.clearRect(0, 0, w, h);
-      let alive = false;
-      const c0 = Math.max(0, Math.floor((px - RADIUS) / GAP));
-      const c1 = Math.min(cols - 1, Math.ceil((px + RADIUS) / GAP));
-      const r0 = Math.max(0, Math.floor((py - RADIUS) / GAP));
-      const r1 = Math.min(rows - 1, Math.ceil((py + RADIUS) / GAP));
+      let alive = hasPointer && !still;
+      ctx.lineWidth = 1;
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const i = r * cols + c;
-          let v = heat[i] * DECAY;
-          if (c >= c0 && c <= c1 && r >= r0 && r <= r1) {
-            const d = Math.hypot(c * GAP - px, r * GAP - py) / RADIUS;
-            if (d < 1) {
-              /* a little per-dot variation so the edge looks scattered, not circular */
-              const jitter = 0.78 + 0.22 * Math.sin(c * 12.9898 + r * 78.233);
-              v = Math.max(v, (1 - d) * (1 - d) * jitter);
-            }
-          }
-          if (v < 0.015) {
+          const v = heat[i] * decay;
+          if (v < 0.04) {
             heat[i] = 0;
             continue;
           }
           heat[i] = v;
           alive = true;
-          const [cr, cg, cb] = v < 0.5 ? mix(REST, MID, v * 2) : mix(MID, HOT, (v - 0.5) * 2);
-          const x = c * GAP;
-          const y = r * GAP;
-          const radius = 0.7 + v * 3;
-          ctx.fillStyle = ctx.strokeStyle = `rgba(${cr},${cg},${cb},${Math.min(1, 0.25 + v * 1.1)})`;
+          const rnd = hash(c + 91, r + 17);
+          const tone = rnd < 0.12 ? GREY : rnd < 0.6 ? PINK_500 : PINK_400;
+          ctx.fillStyle = ctx.strokeStyle = `rgba(${tone},${Math.min(1, 0.2 + v * 1.1).toFixed(2)})`;
           ctx.beginPath();
-          ctx.arc(x, y, radius, 0, Math.PI * 2);
-          if (v > 0.3) {
-            ctx.lineWidth = 1;
+          if (v > 0.38) {
+            ctx.arc(c * GAP, r * GAP, 2.4 + v * 0.9, 0, Math.PI * 2);
             ctx.stroke();
           } else {
+            ctx.arc(c * GAP, r * GAP, 0.8 + v * 2.2, 0, Math.PI * 2);
             ctx.fill();
           }
         }
       }
       if (alive && visible) raf = requestAnimationFrame(draw);
+      else last = 0;
     };
     const wake = () => {
       if (!raf && visible) raf = requestAnimationFrame(draw);
@@ -103,8 +143,14 @@ export function DotRingField({ className }: { className?: string }) {
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
       const r = host.getBoundingClientRect();
-      px = e.clientX - r.left;
-      py = e.clientY - r.top;
+      lastMove = performance.now();
+      tx = e.clientX - r.left;
+      ty = e.clientY - r.top;
+      if (!hasPointer) {
+        sx = tx;
+        sy = ty;
+        hasPointer = true;
+      }
       wake();
     };
     const io = new IntersectionObserver(([entry]) => {
