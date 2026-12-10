@@ -16,17 +16,17 @@ const STAGGER = 0.15;
 const RISE = 0.45;
 
 /** Time constant (ms) of the scroll smoothing; larger is floatier. */
-const SMOOTH_MS = 130;
+const SMOOTH_MS = 220;
 
 /** Pink share of each card, so the row reads as five shades from dark to brand pink. */
 const SHADES = [0, 16, 34, 58, 88] as const;
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 /** Ease-out with a slight overshoot, so a card dips a little past its slot and settles back (the bounce). */
-const BOUNCE = 0.7;
+const BOUNCE = 0.5;
 /** Soft jelly wobble that plays out as a card settles: a damped squash and stretch, zero before and after. */
 const wobble = (t: number) =>
-  t <= 0.45 || t >= 1 ? 0 : Math.exp(-5 * (t - 0.45)) * Math.sin(((t - 0.45) / 0.55) * Math.PI * 4);
+  t <= 0.45 || t >= 1 ? 0 : Math.exp(-3.2 * (t - 0.45)) * Math.sin(((t - 0.45) / 0.55) * Math.PI * 3);
 const easeBounce = (t: number) => 1 + (BOUNCE + 1) * (t - 1) ** 3 + BOUNCE * (t - 1) ** 2;
 
 /**
@@ -79,7 +79,7 @@ export function HomeProcess() {
         // Each card rises from below the stage in turn, then rests in its slot in the row.
         const t = easeBounce(clamp01((q - i * STAGGER) / RISE));
         el.style.rotate = `${step.rotate * (1 + (1 - t) * 0.8)}deg`;
-        const w = wobble(clamp01((q - i * STAGGER) / RISE)) * 0.055;
+        const w = wobble(clamp01((q - i * STAGGER) / RISE)) * 0.038;
         el.style.translate = `0 calc(${1 - t} * 105vh)`;
         el.style.scale = `${1 + w} ${1 - w}`;
         el.style.transformOrigin = "50% 100%";
