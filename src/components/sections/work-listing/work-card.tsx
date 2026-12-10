@@ -13,9 +13,10 @@ type WorkCardProps = WorkCardData & {
  * Project card on the Work listing. Size, radius and type come from the
  * `--work-*` variables set by the layout around it (src/styles/tokens.css).
  *
- * The title and tags are always visible (user request 2026-12-10; Figma's
- * 1920 card only showed them on hover). On hover the image zooms in slightly
- * inside its rounded frame. Touch screens have no hover, so no zoom there.
+ * The title and tags fade in on hover or keyboard focus (Figma Default ->
+ * Variant2, 300ms ease-in-out), and the image zooms in slightly inside its
+ * rounded frame (user request 2026-12-10). Touch screens have no hover, so
+ * the labels stay visible there and there is no zoom.
  */
 export function WorkCard({ title, meta, image, href, sizes, className }: WorkCardProps) {
   const { crop } = image;
@@ -45,7 +46,10 @@ export function WorkCard({ title, meta, image, href, sizes, className }: WorkCar
         />
       </div>
       <div
-        className="flex items-center gap-[0.1756rem] text-neutral-50" /* 2.81 (1920) / 2.271 (small): sub-pixel, same visually */
+        className={cn(
+          "flex items-center gap-[0.1756rem] text-neutral-50" /* 2.81 (1920) / 2.271 (small): sub-pixel, same visually */,
+          "transition-opacity duration-300 ease-(--ease-in-out) motion-reduce:transition-none can-hover:opacity-0 can-hover:group-hover/work:opacity-100 can-hover:group-focus-visible/work:opacity-100",
+        )}
       >
         <h2 className="min-w-0 flex-1 text-(length:--work-title-fs)/(--work-title-lh) font-bold">{title}</h2>
         <p className="shrink-0 text-(length:--work-meta-fs)/(--work-meta-lh) whitespace-nowrap text-neutral-350">
