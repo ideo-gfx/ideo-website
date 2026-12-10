@@ -46,6 +46,12 @@ const KEY_STEP = 80;
 /* Time constant (ms) of the ease-out glide toward the pan target: the canvas covers ~63% of the gap every TAU ms,
    whatever the frame rate. Larger is slower and softer. */
 const TAU = 190;
+/* Liquid zoom-out: cards shrink to ZOOM_MIN as the canvas speeds up (px per frame at 60fps for the full effect: ZOOM_SPEED),
+   and the scale itself eases (slower out of the zoom than into it) so it never snaps. */
+const ZOOM_MIN = 0.9;
+const ZOOM_SPEED = 28;
+const ZOOM_IN_TAU = 260;
+const ZOOM_OUT_TAU = 520;
 /* How long after the last movement the canvas counts as settled. */
 const SETTLE_MS = 160;
 
@@ -175,6 +181,11 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, sizes, className,
     let momentum = 0;
     let glide = 0;
     let settle = 0;
+    let zoomFrame = 0;
+    let zoomLast = 0;
+    let lastMove = 0;
+    let zoomPush = 0;
+    let zoomPrev = { x: 0, y: 0 };
 
     const schedule = () => {
       if (!frame)
@@ -184,7 +195,34 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, sizes, className,
         });
     };
     /* Marks the canvas as moving (cards ease down in the motion preview) until it settles. */
+    const zoomLoop = (now: number) => {
+      const dt = Math.min(64, now - zoomLast);
+      zoomLast = now;
+      const o = offset.current;
+      const speed = (Math.hypot(o.x - zoomPrev.x, o.y - zoomPrev.y) / Math.max(1, dt)) * (1000 / 60);
+      zoomPrev = { x: o.x, y: o.y };
+      const push = "dragging" in root.dataset ? 1 : Math.min(1, speed / ZOOM_SPEED);
+      /* Smooth the push itself so single-frame wheel ticks do not flicker the scale. */
+      zoomPush += (push - zoomPush) * (1 - Math.exp(-dt / (push > zoomPush ? ZOOM_IN_TAU : ZOOM_OUT_TAU)));
+      const eased = zoomPush * zoomPush * (3 - 2 * zoomPush);
+      root.style.setProperty("--zoom", String(1 - (1 - ZOOM_MIN) * eased));
+      if (zoomPush < 0.002 && push === 0 && now - lastMove > 250) {
+        root.style.setProperty("--zoom", "1");
+        zoomPush = 0;
+        zoomFrame = 0;
+        return;
+      }
+      zoomFrame = requestAnimationFrame(zoomLoop);
+    };
+    const startZoom = () => {
+      if (zoomFrame || reduceMotion.matches) return;
+      zoomLast = performance.now();
+      zoomPrev = { ...offset.current };
+      zoomFrame = requestAnimationFrame(zoomLoop);
+    };
     const moving = () => {
+      lastMove = performance.now();
+      startZoom();
       root.dataset.panning = "";
       clearTimeout(settle);
       settle = window.setTimeout(() => delete root.dataset.panning, SETTLE_MS);
@@ -348,6 +386,7 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, sizes, className,
       stopMomentum();
       stopGlide();
       clearTimeout(settle);
+      cancelAnimationFrame(zoomFrame);
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
       root.removeEventListener("pointerdown", onPointerDown);
@@ -417,7 +456,7 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, sizes, className,
         "group/canvas absolute inset-0 touch-none overflow-clip select-none can-hover:cursor-none",
         className,
       )}
-      style={style}
+      style={{ ...style, "--zoom": 1 } as CSSProperties}
     >
       <div
         ref={probeRef}
@@ -443,7 +482,7 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, sizes, className,
             >
               {/* Load reveal (motion only). The settle scale only runs in the motion preview. */}
               <div
-                className="animate-work-reveal transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1.25,0.36,1)] group-data-dragging/canvas:scale-90 group-data-panning/canvas:scale-90 motion-reduce:animate-none motion-reduce:transition-none"
+                className="scale-(--zoom) animate-work-reveal will-change-[scale] motion-reduce:animate-none"
                 style={{ animationDelay: `${slot.delay}ms` }}
               >
                 <WorkCard {...slot.card} sizes={sizes} />
