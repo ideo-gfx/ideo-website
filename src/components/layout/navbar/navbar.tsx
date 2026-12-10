@@ -48,9 +48,9 @@ export function Navbar({ items, mobileItems, contact }: NavbarProps) {
     <header className="fixed inset-x-0 top-nav z-40">
       <svg aria-hidden className="pointer-events-none absolute size-0">
         <filter id="liquid-glass-refract" x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.008 0.02" numOctaves="2" seed="7" result="n" />
-          <feGaussianBlur in="n" stdDeviation="2" result="nb" />
-          <feDisplacementMap in="SourceGraphic" in2="nb" scale="38" xChannelSelector="R" yChannelSelector="G" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.006 0.014" numOctaves="2" seed="7" result="n" />
+          <feGaussianBlur in="n" stdDeviation="3" result="nb" />
+          <feDisplacementMap in="SourceGraphic" in2="nb" scale="70" xChannelSelector="R" yChannelSelector="G" />
         </filter>
       </svg>
       <div className="container-content">
