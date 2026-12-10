@@ -5,11 +5,13 @@ import type { WorkArtwork, WorkCard, WorkListing } from "@/types/content";
  * 529:17787 (1920), 529:18623 (951), 529:18603 (768), 529:18579 (466) and
  * 529:18557 (375). Audit: docs/work-listing-audit.md.
  *
- * Every title, tag and year is a Figma placeholder ("TGSCO", "Lowaste"), and
- * every card links to the only case study that exists. Replace both per
- * project before launch.
+ * Titles, tags and years are Figma placeholders ("TGSCO", "Lowaste"). Cards
+ * whose artwork belongs to a case study open it (see `cases`); the rest still
+ * open the placeholder case. Replace both per project before launch.
  */
 
+/* Fallback for artworks that have no case study yet (hotel, bridal, food,
+   Lowaste, plinth): the placeholder case, as before. */
 const CASE_STUDY = "/work/hasta-la-pista";
 
 /* The 10 artworks used across the frames. `crop` copies Figma's image crop
@@ -81,24 +83,33 @@ const art = {
   },
 } satisfies Record<string, WorkArtwork>;
 
+/**
+ * Which case study each artwork opens, matched by what the photo shows
+ * (the Figma frames only name the TGSCO card). Cases with no card artwork yet
+ * (Fitness, Quotato, Casatale) are not reachable from the listing.
+ */
+const cases = new Map<string, { href: string; title: string }>([
+  [art.tgsco.src, { href: "/work/telangana", title: "TGSCO" }],
+  [art.jewellery.src, { href: "/work/smith-and-craft", title: "SMITH & CRAFT" }],
+  [art.fashion.src, { href: "/work/weartual-reality", title: "WEARTUAL REALITY" }],
+]);
+
+const caseFor = (image: WorkArtwork) => cases.get(image.src) ?? { href: CASE_STUDY, title: "TGSCO" };
+
 /** Bride image as cropped on the 1920 left-edge card (529:17805). */
 const bridalEdge: WorkArtwork = { ...art.bridal, crop: { width: 99.92, height: 99.91, left: 0.06, top: 0.05 } };
 
 /* 1920 cards: "TGSCO" with service tags (shown on hover). */
-const large = (image: WorkArtwork): WorkCard => ({
-  title: "TGSCO",
-  meta: "WEB DESIGN · UI/UX · ECOMMERCE",
-  image,
-  href: CASE_STUDY,
-});
+const large = (image: WorkArtwork): WorkCard => {
+  const { href, title } = caseFor(image);
+  return { title, meta: "WEB DESIGN · UI/UX · ECOMMERCE", image, href };
+};
 
 /* Smaller frames: name and year. */
-const small = (image: WorkArtwork, title = "TGSCO", meta = "2025"): WorkCard => ({
-  title,
-  meta,
-  image,
-  href: CASE_STUDY,
-});
+const small = (image: WorkArtwork, title?: string, meta = "2025"): WorkCard => {
+  const found = caseFor(image);
+  return { title: title ?? found.title, meta, image, href: found.href };
+};
 
 export const workListing: WorkListing = {
   title: "Our work",

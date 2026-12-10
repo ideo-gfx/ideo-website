@@ -61,6 +61,8 @@ export type CaseStoryBlock = {
  */
 export type Project = {
   slug: string;
+  /** Draft case that is routable but left out of the "Next case" chain. */
+  placeholder?: boolean;
   /** Large page heading. */
   title: string;
   client: string;
