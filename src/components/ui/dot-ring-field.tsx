@@ -13,7 +13,7 @@ import { useEffect, useRef } from "react";
  * Off on touch screens and with prefers-reduced-motion.
  */
 const GAP = 12;
-const RADIUS = 78; /* brush radius in px */
+const RADIUS = 92; /* brush radius in px */
 const FOLLOW = 0.16; /* 0-1: how fast the blob catches up with the mouse per frame */
 const TRAIL_MS = 420; /* the trail behind the pointer fades out quickly */
 const IDLE_MS = 60; /* no mouse movement for this long = still */
