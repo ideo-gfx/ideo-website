@@ -1,3 +1,4 @@
+import { DotRingField } from "@/components/ui";
 import type { Metadata } from "next";
 
 import { SiteShell } from "@/components/layout/site-shell";
@@ -23,8 +24,9 @@ export default function ServicesPage() {
         id="what-we-do"
         data-theme="dark"
         aria-labelledby="what-we-do-title"
-        className="bg-surface py-section text-fg"
+        className="relative isolate overflow-clip bg-surface py-section text-fg"
       >
+        <DotRingField />
         <div className="container-content flex flex-col gap-8 lg:gap-[4.875rem]">
           <SectionIntro id="what-we-do-title" {...servicesIntro} />
           <div className="flex flex-col gap-6 lg:gap-2.5">

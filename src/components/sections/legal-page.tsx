@@ -1,3 +1,4 @@
+import { DotRingField } from "@/components/ui";
 import { Fragment } from "react";
 
 import type { LegalDocument } from "@/types/content";
@@ -17,7 +18,12 @@ export function LegalPage({ document }: { document: LegalDocument }) {
   const { eyebrow, titleLines, subtitle, draft, sections } = document;
   return (
     <>
-      <section data-theme="dark" aria-labelledby="legal-title" className="bg-surface text-neutral-50">
+      <section
+        data-theme="dark"
+        aria-labelledby="legal-title"
+        className="relative isolate overflow-clip bg-surface text-neutral-50"
+      >
+        <DotRingField />
         <div className="container-content flex flex-col gap-5 pt-30 pb-12 md:gap-7 md:pt-35 md:pb-20 lg:pt-[14.375rem] lg:pb-25">
           <p className="text-md whitespace-pre">{eyebrow}</p>
           <h1 id="legal-title" className="text-display font-bold">

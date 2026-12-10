@@ -1,3 +1,4 @@
+import { DotRingField } from "@/components/ui";
 import type { Metadata } from "next";
 import Image from "next/image";
 
@@ -129,8 +130,9 @@ export default function ContactPage() {
         id="start-a-project"
         data-theme="dark"
         aria-labelledby="start-a-project-title"
-        className="scroll-mt-6 bg-surface text-fg"
+        className="relative isolate scroll-mt-6 overflow-clip bg-surface text-fg"
       >
+        <DotRingField />
         <div className="container-content flex flex-col gap-5 py-10 lg:flex-row lg:gap-10 lg:py-[6.25rem]">
           <div className="flex flex-col gap-20 lg:w-[30rem] lg:shrink-0 lg:gap-[8.375rem]">
             <div className="flex flex-col gap-10">
@@ -213,7 +215,12 @@ export default function ContactPage() {
       </section>
 
       {/* 04 / A few answers */}
-      <section data-theme="dark" aria-labelledby="faq-title" className="bg-surface text-fg">
+      <section
+        data-theme="dark"
+        aria-labelledby="faq-title"
+        className="relative isolate overflow-clip bg-surface text-fg"
+      >
+        <DotRingField />
         <div className="container-content flex flex-col gap-[4.375rem] py-10 max-md:px-10 lg:flex-row lg:items-start lg:py-[6.25rem]">
           <div className="flex flex-col gap-[3.0625rem] lg:w-[33.125rem] lg:shrink-0">
             <p className="text-xs text-fg-muted">{faq.eyebrow}</p>

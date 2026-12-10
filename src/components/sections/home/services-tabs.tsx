@@ -1,5 +1,6 @@
 "use client";
 
+import { DotRingField } from "@/components/ui";
 import Image from "next/image";
 import { useRef, useState, type KeyboardEvent } from "react";
 
@@ -52,6 +53,7 @@ export function HomeServices() {
 
   return (
     <section id="services" data-theme="dark" className="services section-dark">
+      <DotRingField />
       <div className="home-container">
         <h2 className="services__title home-heading" data-reveal>
           What We Do.{" "}

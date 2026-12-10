@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- small SVG icons */
+import { DotRingField } from "@/components/ui";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 
 import { homeAssets, testimonials } from "@/content/home";
@@ -52,6 +53,7 @@ export function HomeTestimonials() {
       aria-roledescription="carousel"
       aria-label="Client reviews"
     >
+      <DotRingField />
       <div className="home-container">
         <h2 className="testimonials__title home-heading" data-reveal>
           WHAT CLIENTS SAY. <span className="muted">IN THEIR OWN WORDS.</span>

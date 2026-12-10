@@ -1,3 +1,4 @@
+import { DotRingField } from "@/components/ui";
 import type { aboutStudio } from "@/content/about";
 
 type AboutStudioProps = typeof aboutStudio;
@@ -13,8 +14,9 @@ export function AboutStudio({ title, description, principles }: AboutStudioProps
       id="about-the-studio"
       data-theme="dark"
       aria-labelledby="about-studio-title"
-      className="bg-neutral-900 py-(--about-section-y) text-neutral-50"
+      className="relative isolate overflow-clip bg-neutral-900 py-(--about-section-y) text-neutral-50"
     >
+      <DotRingField />
       <div className="container-content flex flex-col gap-8 lg:gap-12">
         <div className="flex flex-col gap-8 fold:flex-row lg:justify-between">
           <h2 id="about-studio-title" className="text-about-display font-medium fold:flex-1 lg:w-[52.78%] lg:flex-none">

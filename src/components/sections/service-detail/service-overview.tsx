@@ -1,3 +1,4 @@
+import { DotRingField } from "@/components/ui";
 import Image from "next/image";
 
 import type { ServiceDetail } from "@/types/content";
@@ -13,8 +14,9 @@ export function ServiceOverview({ eyebrow, titleLines, paragraphs, scope, projec
     <section
       data-theme="dark"
       aria-labelledby="service-overview-title"
-      className="bg-surface py-12 text-fg md:py-16 lg:pt-26 lg:pb-[4.875rem]"
+      className="relative isolate overflow-clip bg-surface py-12 text-fg md:py-16 lg:pt-26 lg:pb-[4.875rem]"
     >
+      <DotRingField />
       <div className="container-content flex flex-col gap-8 lg:gap-[6.75rem]">
         <div className="flex flex-col gap-8 lg:gap-3.5">
           <p className="text-xs lg:font-medium">{eyebrow}</p>

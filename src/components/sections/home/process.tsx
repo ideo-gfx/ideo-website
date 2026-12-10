@@ -1,3 +1,4 @@
+import { DotRingField } from "@/components/ui";
 import type { CSSProperties } from "react";
 
 import { processSteps } from "@/content/home";
@@ -5,6 +6,7 @@ import { processSteps } from "@/content/home";
 export function HomeProcess() {
   return (
     <section data-theme="dark" className="process section-dark">
+      <DotRingField />
       <div className="home-container">
         <h2 className="process__title home-heading" data-reveal>
           HOW WE WORK.
