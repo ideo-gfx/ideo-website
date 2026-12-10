@@ -119,11 +119,10 @@ marquee `#0D0D0D`. Text on light `#171717` / `#5C5C5C`; on dark `#F7F7F5` / `#CF
 - **What We Do:** four tabs (arrow/Home/End keys). Autoplay runs continuously through every service,
   Design → Build → Branding → Marketing, 10 s each, then loops. It does **not** pause on hover, focus or off screen.
 - **Show reel:** small frame (30vw, max 576 px, centred on the "WATCH SHOW REEL" text). When its centre reaches the
-  viewport centre, scrolling down holds page scrolling, glides the section to the top of the
-  viewport and expands the reel to full screen (1.1 s ease-in-out, `useScrollLockedExpand`); scrolling is released
-  once it is full screen. Scrolling up at the expanded reel plays the same animation in reverse (scroll held, reel
-  shrinks back to its card size, page glides up), then releases. Off under reduced motion.
-  Click opens a `<dialog>` player (placeholder until `REEL_SRC` is set).
+  viewport centre, page scrolling is held and the reel zooms steadily with each scroll step (about 1000 px of
+  scrolling = full screen, eased ~0.1 s so it glides, `useScrollLockedExpand`). Scrolling is released once it is
+  full screen. Scrolling up at the open reel zooms it back out step by step, then releases. Wheel, touch and
+  keys all work. Off under reduced motion. Click opens a `<dialog>` player (placeholder until `REEL_SRC` is set).
 - **Project cards:** image zoom on hover. Over a card image the mouse cursor becomes a "View ↗"
   button that follows the pointer (`work-cursor.tsx`, `useFollowCursor`); only on mouse/trackpad, only over the
   image. Keyboard focus shows a static "View ↗" label instead.
@@ -195,3 +194,4 @@ the logo's mark is built from raster gradient layers.
 | 2026-12-09 | Navbar (all pages): clicking any link (Home, Work, About, Contact, logo, menu links), including links to the current page, closes the Service dropdown; outside click and Esc still close it. Nav items get a soft light fill on hover/focus (200 ms); dropdown links get a fading underline. Not in Figma.                                                                                                                 |
 | 2026-12-09 | What We Do autoplay slowed from 6 s to 10 s per service (full loop 80 s).                                                                                                                                                                                                                                                                                                                                                   |
 | 2026-12-10 | Services: only four service pages (Design, Build, Branding, Marketing) on one template, `/services/[slug]`, copy from the "Ideo Website Rewamp" doc. No sub-service pages: sub-service rows and menu items open their category page. `/services/web-design` is replaced by `/services/design`. Bottom CTA on these pages uses the doc's longer headline and wraps on desktop. Images and the hero tagline are placeholders. |
+| 2026-12-10 | Show reel zoom is now scroll-scrubbed (zooms a little with every scroll step, eased) instead of one 1.1 s animation.                                                                                                                                                                                                                                                                                                        |

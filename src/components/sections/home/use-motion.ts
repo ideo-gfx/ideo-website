@@ -139,21 +139,22 @@ export function useFollowCursor(
 
 const DOWN_KEYS = new Set(["ArrowDown", "PageDown", "End", " ", "Spacebar"]);
 const UP_KEYS = new Set(["ArrowUp", "PageUp", "Home"]);
-const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+/** Wheel distance (px) that takes the reel from small to full screen. */
+const REEL_SCROLL_RANGE = 1000;
+/** Smoothing time constant (ms): how softly the zoom follows the scroll. */
+const REEL_SMOOTHING_MS = 110;
 
 /**
- * Scroll-locked expand / collapse for a section (show reel).
- * - Scrolling down into the section: page scrolling is held, the page glides so
- *   the section top meets the viewport top, and `progress` animates 0 → 1.
- * - Scrolling up at the top of the expanded section: scrolling is held again and
- *   the same animation plays in reverse (1 → 0), gliding the page back up.
- * Scrolling is released when each transition ends. Disabled under reduced motion.
+ * Scroll-scrubbed expand for a section (show reel).
+ * Once the frame's centre reaches the viewport centre, page scrolling is held
+ * and every scroll step zooms the frame a little further (REEL_SCROLL_RANGE px
+ * of scrolling = fully open), eased so it glides instead of stepping. When it is
+ * full screen scrolling is released; scrolling up at the open section zooms it
+ * back out step by step and releases once it is small again.
+ * `progress` is the eased 0 → 1 value. Disabled under reduced motion.
  */
-export function useScrollLockedExpand(
-  ref: RefObject<HTMLElement | null>,
-  frameRef: RefObject<HTMLElement | null>,
-  duration = 1100,
-) {
+export function useScrollLockedExpand(ref: RefObject<HTMLElement | null>, frameRef: RefObject<HTMLElement | null>) {
   const [progress, setProgress] = useState(0);
   const reduced = usePrefersReducedMotion();
 
@@ -161,117 +162,135 @@ export function useScrollLockedExpand(
     const el = ref.current;
     if (!el || reduced) return undefined;
 
-    let state: "small" | "running" | "full" = "small";
-    let lockY = 0;
+    let mode: "small" | "scrub" | "full" = "small";
+    let target = 0; // where scrolling says the zoom should be
+    let shown = 0; // eased value actually rendered
+    let startY = 0; // page position with the small frame centred
+    let topY = 0; // page position with the section at the top of the viewport
     let lastY = window.scrollY;
     let frame = 0;
+    let last = 0;
     let touchY = 0;
 
     const jump = (y: number) => window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
+    const pathY = (p: number) => startY + (topY - startY) * p;
 
-    const run = (to: 0 | 1) => {
-      state = "running";
-      const from = to === 1 ? 0 : 1;
-      const startY = window.scrollY;
-      const sectionTop = startY + el.getBoundingClientRect().top;
-      // Expand: glide to the section top. Collapse: glide back to where the
-      // expansion started (small frame centred in the viewport).
-      const smallCentre = collapsedHeight() / 2;
-      const targetY = to === 1 ? sectionTop : Math.max(0, sectionTop + smallCentre - window.innerHeight / 2);
-      lockY = startY;
-      const t0 = performance.now();
-      const step = (now: number) => {
-        const t = Math.min(1, (now - t0) / duration);
-        const e = easeInOutCubic(t);
-        lockY = startY + (targetY - startY) * e;
-        jump(lockY);
-        setProgress(from + (to - from) * e);
-        if (t < 1) {
-          frame = requestAnimationFrame(step);
-        } else {
-          frame = 0;
-          state = to === 1 ? "full" : "small";
-          lastY = window.scrollY;
+    const frameCentreOffset = () => {
+      const f = (frameRef.current ?? el).getBoundingClientRect();
+      return f.top + f.height / 2 - window.innerHeight / 2;
+    };
+
+    const tick = (now: number) => {
+      frame = 0;
+      const dt = Math.min(64, now - (last || now));
+      last = now;
+      shown += (target - shown) * (1 - Math.exp(-dt / REEL_SMOOTHING_MS));
+      if (Math.abs(target - shown) < 0.0005) shown = target;
+      if (mode === "scrub") jump(pathY(shown));
+      setProgress(shown);
+
+      if (mode === "scrub" && shown === target) {
+        if (target >= 1) {
+          mode = "full";
+          jump(topY);
+        } else if (target <= 0) {
+          mode = "small";
+          jump(startY);
         }
-      };
-      frame = requestAnimationFrame(step);
-    };
-
-    // Height of the section when collapsed (read from its CSS --reel-h0).
-    const collapsedHeight = () => {
-      const probe = document.createElement("div");
-      probe.style.height = "var(--reel-h0)";
-      el.appendChild(probe);
-      const h = probe.offsetHeight;
-      probe.remove();
-      return h;
-    };
-    // The frame's centre has reached the viewport centre.
-    const frameAtCentre = () => {
-      const f = (frameRef.current ?? el).getBoundingClientRect();
-      return f.top + f.height / 2 <= window.innerHeight / 2 + 1 && el.getBoundingClientRect().bottom > 0;
-    };
-    const canExpand = () => state === "small" && frameAtCentre();
-    const canCollapse = () => {
-      const r = el.getBoundingClientRect();
-      return state === "full" && r.top >= -window.innerHeight * 0.5 && r.top < window.innerHeight;
-    };
-
-    const intent = (dir: 1 | -1, e: Event) => {
-      if (state === "running") {
-        e.preventDefault();
-      } else if (dir === 1 && canExpand()) {
-        e.preventDefault();
-        run(1);
-      } else if (dir === -1 && canCollapse()) {
-        e.preventDefault();
-        run(0);
+        lastY = window.scrollY;
       }
+      if (mode === "scrub" || shown !== target) frame = requestAnimationFrame(tick);
+      else last = 0;
+    };
+    const kick = () => {
+      if (!frame) frame = requestAnimationFrame(tick);
     };
 
-    // Would this downward scroll carry the frame centre past the viewport centre?
-    const wouldReachCentre = (dy: number) => {
-      const f = (frameRef.current ?? el).getBoundingClientRect();
-      return state === "small" && f.top + f.height / 2 - dy <= window.innerHeight / 2 && f.bottom > 0;
+    const engage = (from: 0 | 1) => {
+      mode = "scrub";
+      if (from === 0) {
+        startY = window.scrollY + frameCentreOffset();
+        topY = window.scrollY + el.getBoundingClientRect().top;
+        shown = 0;
+        target = 0;
+      } else {
+        shown = 1;
+        target = 1;
+      }
+      jump(pathY(shown));
+      kick();
     };
+
+    const scrub = (delta: number) => {
+      target = Math.min(1, Math.max(0, target + delta / REEL_SCROLL_RANGE));
+      kick();
+    };
+
+    /** Handle one scroll step of `dy` px (positive = down). Returns true if it was consumed. */
+    const step = (dy: number) => {
+      if (dy === 0) return false;
+      if (mode === "scrub") {
+        scrub(dy);
+        return true;
+      }
+      if (mode === "small" && dy > 0) {
+        const off = frameCentreOffset();
+        if (off - dy <= 0 && el.getBoundingClientRect().bottom > 0) {
+          engage(0);
+          scrub(dy);
+          return true;
+        }
+      }
+      if (mode === "full" && dy < 0 && Math.abs(el.getBoundingClientRect().top) <= 2) {
+        engage(1);
+        scrub(dy);
+        return true;
+      }
+      return false;
+    };
+
     const onWheel = (e: WheelEvent) => {
-      if (state === "running") e.preventDefault();
-      else if (e.deltaY > 0 && wouldReachCentre(e.deltaY)) {
-        e.preventDefault();
-        run(1);
-      } else if (e.deltaY !== 0) intent(e.deltaY > 0 ? 1 : -1, e);
+      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
+      if (step(dy) || mode === "scrub") e.preventDefault();
     };
     const onTouchStart = (e: TouchEvent) => {
       touchY = e.touches[0]?.clientY ?? 0;
     };
     const onTouchMove = (e: TouchEvent) => {
-      if (state === "running") {
-        e.preventDefault();
-        return;
-      }
-      const d = touchY - (e.touches[0]?.clientY ?? 0);
-      if (Math.abs(d) > 4) intent(d > 0 ? 1 : -1, e);
+      const y = e.touches[0]?.clientY ?? 0;
+      const dy = touchY - y;
+      touchY = y;
+      if (step(dy) || mode === "scrub") e.preventDefault();
     };
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
-      const down = DOWN_KEYS.has(e.key) && !(e.key === " " && e.shiftKey);
-      const up = UP_KEYS.has(e.key) || (e.key === " " && e.shiftKey);
-      if (down) intent(1, e);
-      else if (up) intent(-1, e);
+      const vh = window.innerHeight;
+      let dy = 0;
+      if (e.key === "ArrowDown") dy = 100;
+      else if (e.key === "ArrowUp") dy = -100;
+      else if (e.key === "PageDown" || (e.key === " " && !e.shiftKey)) dy = vh * 0.8;
+      else if (e.key === "PageUp" || (e.key === " " && e.shiftKey)) dy = -vh * 0.8;
+      else if (e.key === "End") dy = REEL_SCROLL_RANGE;
+      else if (e.key === "Home") dy = -REEL_SCROLL_RANGE;
+      else return;
+      if (!DOWN_KEYS.has(e.key) && !UP_KEYS.has(e.key)) return;
+      if (step(dy) || mode === "scrub") e.preventDefault();
     };
     const onScroll = () => {
       const y = window.scrollY;
-      if (state === "running") {
-        // Scrollbar drags or momentum can't move the page mid-transition.
-        if (Math.abs(y - lockY) > 1) jump(lockY);
+      if (mode === "scrub") {
+        // Scrollbar drags or momentum can't move the page while the zoom runs.
+        if (Math.abs(y - pathY(shown)) > 1) jump(pathY(shown));
         return;
       }
       const r = el.getBoundingClientRect();
-      if (state === "small" && y > lastY && frameAtCentre()) run(1);
-      else if (state === "full" && y < lastY && r.top > 0 && r.top < window.innerHeight) run(0);
-      else if (state === "full" && r.top >= window.innerHeight) {
-        state = "small";
+      if (mode === "small" && y > lastY && frameCentreOffset() <= 0 && r.bottom > 0) engage(0);
+      else if (mode === "full" && y < lastY && r.top >= -2 && r.top < window.innerHeight) engage(1);
+      else if (mode === "full" && r.top >= window.innerHeight) {
+        mode = "small";
+        target = 0;
+        shown = 0;
         setProgress(0);
       }
       lastY = y;
@@ -290,7 +309,7 @@ export function useScrollLockedExpand(
       window.removeEventListener("scroll", onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [ref, frameRef, reduced, duration]);
+  }, [ref, frameRef, reduced]);
 
   return reduced ? 0 : progress;
 }
