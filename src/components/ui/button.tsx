@@ -49,8 +49,17 @@ export function buttonClasses({ variant = "primary", size = "md" }: Shared = {})
 export function Button(props: ButtonProps) {
   if (props.href !== undefined) {
     const { variant, size, className, ...rest } = props;
-    return <Link className={cn(buttonClasses({ variant, size }), className)} {...rest} />;
+    return (
+      <Link data-fx={variant ?? "primary"} className={cn(buttonClasses({ variant, size }), className)} {...rest} />
+    );
   }
   const { variant, size, className, type = "button", ...rest } = props;
-  return <button type={type} className={cn(buttonClasses({ variant, size }), className)} {...rest} />;
+  return (
+    <button
+      type={type}
+      data-fx={variant ?? "primary"}
+      className={cn(buttonClasses({ variant, size }), className)}
+      {...rest}
+    />
+  );
 }
