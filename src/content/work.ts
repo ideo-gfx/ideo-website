@@ -31,31 +31,34 @@ const art = {
     alt: "A hand holding a phone with a dark fitness app with lime-green accents",
     width: 1086,
     height: 1448,
+    position: "50% 40%",
   },
   food: {
     src: "/images/work/casatale/campaign-1.jpg",
     alt: "Three phones showing the Casatale Interiors mobile site",
     width: 1440,
     height: 1542,
+    position: "50% 28%",
   },
   fashion: {
     src: "/images/work/listing/fashion-kiosk.jpg",
     alt: "A shop-front kiosk showing a fashion store page that reads “Elevate Your Everyday”",
     width: 1600,
     height: 1201,
-    crop: { width: 99.95, height: 100, left: 0, top: 0 },
   },
   jewellery: {
     src: "/images/about/smith-craft-laptop.png",
     alt: "A laptop showing a jewellery website with the heading “A Legacy of Five Generations”",
     width: 1121,
     height: 1403,
+    position: "50% 40%",
   },
   lowaste: {
     src: "/images/work/fitness/campaign-2.jpg",
     alt: "A phone showing a fitness dashboard with activity cards in the dark",
     width: 1122,
     height: 1402,
+    position: "50% 62%",
   },
   plinth: {
     src: "/images/work/casatale/identity.jpg",
@@ -108,9 +111,6 @@ function caseFor(image: WorkArtwork) {
   };
 }
 
-/** Bride image as cropped on the 1920 left-edge card (529:17805). */
-const bridalEdge: WorkArtwork = { ...art.bridal, crop: { width: 99.92, height: 99.91, left: 0.06, top: 0.05 } };
-
 /* 1920 cards: "TGSCO" with service tags (shown on hover). */
 const large = (image: WorkArtwork): WorkCard => {
   const { href, title, tags } = caseFor(image);
@@ -144,7 +144,7 @@ export const workListing: WorkListing = {
       { x: -977, y: 449, card: large(art.food) },
       { x: -977, y: 1049, card: large(art.tgsco) },
       { x: -348, y: 49, card: large(art.plinth) },
-      { x: -348, y: 649, card: large(bridalEdge) },
+      { x: -348, y: 649, card: large(art.bridal) },
       { x: -348, y: 1249, card: large(art.tgsco) },
       { x: 240, y: -351, card: large(art.food) },
       { x: 240, y: 249, card: large(art.hotel) },
