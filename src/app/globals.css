@@ -247,7 +247,6 @@
  * Unlayered on purpose so the hover text colour beats the utility classes.
  */
 [data-fx] {
-  position: relative;
   isolation: isolate;
   overflow: hidden;
   --fx-fill: var(--ui-fg);

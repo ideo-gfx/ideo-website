@@ -728,7 +728,10 @@
       background-color var(--home-dur),
       color var(--home-dur);
   }
-  .showreel__poster:hover .showreel__play,
+  /* On hover the pink circle grows from the pointer inside the play button (data-fx, see globals.css) */
+  .showreel__poster:hover .showreel__play {
+    transform: scale(1);
+  }
   .showreel__poster:focus-visible .showreel__play {
     transform: scale(1);
     background: var(--home-pink-500);

@@ -13,7 +13,7 @@ type Size = "sm" | "md" | "lg";
  * older button style (12px radius, #BC4989) is not used.
  */
 const base =
-  "inline-flex shrink-0 items-center justify-center gap-2.5 rounded-pill text-md font-medium whitespace-nowrap " +
+  "relative inline-flex shrink-0 items-center justify-center gap-2.5 rounded-pill text-md font-medium whitespace-nowrap " +
   "transition-colors duration-(--duration-base) ease-standard disabled:pointer-events-none";
 
 const variants: Record<Variant, string> = {
