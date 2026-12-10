@@ -13,14 +13,17 @@ const SPREAD_END = 0.85;
 
 /** How far apart (in scroll progress) each card starts rising, and how long each rise takes. */
 const STAGGER = 0.15;
-const RISE = 0.4;
+const RISE = 0.45;
+
+/** Time constant (ms) of the scroll smoothing; larger is floatier. */
+const SMOOTH_MS = 130;
 
 /** Pink share of each card, so the row reads as five shades from dark to brand pink. */
 const SHADES = [0, 16, 34, 58, 88] as const;
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 /** Ease-out with a slight overshoot, so a card dips a little past its slot and settles back (the bounce). */
-const BOUNCE = 0.9;
+const BOUNCE = 0.7;
 /** Soft jelly wobble that plays out as a card settles: a damped squash and stretch, zero before and after. */
 const wobble = (t: number) =>
   t <= 0.45 || t >= 1 ? 0 : Math.exp(-5 * (t - 0.45)) * Math.sin(((t - 0.45) / 0.55) * Math.PI * 4);
@@ -42,6 +45,10 @@ export function HomeProcess() {
     if (!section || !track) return undefined;
     const mq = window.matchMedia(STACK_QUERY);
     let raf = 0;
+    // Scroll progress is eased toward its target each frame so the cards glide rather than step with the wheel.
+    let shown = 0;
+    let target = 0;
+    let last = 0;
 
     const clear = () => {
       cardRefs.current.forEach((el) => {
@@ -57,11 +64,13 @@ export function HomeProcess() {
       });
     };
 
-    const update = () => {
-      raf = 0;
+    const measure = () => {
       const rect = track.getBoundingClientRect();
       const distance = track.offsetHeight - window.innerHeight;
-      const p = distance > 0 ? clamp01(-rect.top / distance) : 0;
+      return distance > 0 ? clamp01(-rect.top / distance) : 0;
+    };
+
+    const render = (p: number) => {
       const q = p / SPREAD_END;
 
       cardRefs.current.forEach((el, i) => {
@@ -70,7 +79,7 @@ export function HomeProcess() {
         // Each card rises from below the stage in turn, then rests in its slot in the row.
         const t = easeBounce(clamp01((q - i * STAGGER) / RISE));
         el.style.rotate = `${step.rotate * (1 + (1 - t) * 0.8)}deg`;
-        const w = wobble(clamp01((q - i * STAGGER) / RISE)) * 0.09;
+        const w = wobble(clamp01((q - i * STAGGER) / RISE)) * 0.055;
         el.style.translate = `0 calc(${1 - t} * 105vh)`;
         el.style.scale = `${1 + w} ${1 - w}`;
         el.style.transformOrigin = "50% 100%";
@@ -79,20 +88,38 @@ export function HomeProcess() {
       });
     };
 
+    const tick = (now: number) => {
+      raf = 0;
+      target = measure();
+      const dt = Math.min(64, last ? now - last : 16);
+      last = now;
+      shown += (target - shown) * (1 - Math.exp(-dt / SMOOTH_MS));
+      if (Math.abs(target - shown) < 0.0004) shown = target;
+      render(shown);
+      if (shown !== target) raf = requestAnimationFrame(tick);
+      else last = 0;
+    };
+
     const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+
+    const snap = () => {
+      target = measure();
+      shown = target;
+      render(shown);
     };
 
     const apply = () => {
       if (mq.matches) {
         section.dataset.stack = "on";
         window.addEventListener("scroll", onScroll, { passive: true });
-        window.addEventListener("resize", onScroll);
-        update();
+        window.addEventListener("resize", snap);
+        snap();
       } else {
         delete section.dataset.stack;
         window.removeEventListener("scroll", onScroll);
-        window.removeEventListener("resize", onScroll);
+        window.removeEventListener("resize", snap);
         clear();
       }
     };
@@ -102,7 +129,7 @@ export function HomeProcess() {
     return () => {
       mq.removeEventListener("change", apply);
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", snap);
       if (raf) cancelAnimationFrame(raf);
       delete section.dataset.stack;
     };
