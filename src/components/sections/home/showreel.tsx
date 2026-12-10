@@ -46,7 +46,12 @@ export function HomeShowreel() {
 
       <button type="button" className="showreel__poster" onClick={() => setOpen(true)} aria-haspopup="dialog">
         <Image src={homeAssets.showreel} alt="" fill sizes="100vw" />
-        <span className="showreel__play" aria-hidden="true">
+        <span
+          className="showreel__play"
+          aria-hidden="true"
+          data-fx="play"
+          style={{ "--fx-fill": "var(--home-pink-500)", "--fx-text": "#fff" } as CSSProperties}
+        >
           <svg width="28" height="28" viewBox="0 0 24 24">
             <path d="M8 5v14l11-7z" fill="currentColor" />
           </svg>
