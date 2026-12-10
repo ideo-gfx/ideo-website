@@ -252,32 +252,32 @@ export const processSteps = [
   {
     title: "Discovery & Research",
     text: "We understand your goals, users, product context, and project requirements.",
-    rotate: -4,
-    offset: 2,
+    rotate: -3,
+    offset: 18,
   },
   {
     title: "Define & Structure",
     text: "We organise content and features, map user journeys, and establish the experience direction.",
-    rotate: 2,
-    offset: 20,
+    rotate: -3,
+    offset: 9,
   },
   {
     title: "Wireframe & Prototype",
     text: "We plan screen layouts and build interactive flows to explore how the product will work.",
-    rotate: -2,
-    offset: 20,
+    rotate: -3,
+    offset: 0,
   },
   {
     title: "Visual Design",
     text: "We develop the interface using a consistent visual language and responsive design principles.",
-    rotate: 5,
-    offset: 0,
+    rotate: -3,
+    offset: 9,
   },
   {
     title: "Review, Refine & Handoff",
     text: "We gather feedback, refine the design, and prepare assets and specifications for the development team.",
-    rotate: -2,
-    offset: 7,
+    rotate: -3,
+    offset: 18,
   },
 ] as const;
 
