@@ -24,8 +24,10 @@ export function CtaBanner({ title, description, primaryAction, secondaryAction, 
           </p>
         </div>
         <div className="flex flex-wrap justify-center gap-x-4 gap-y-3">
-          <Button href={primaryAction.href}>{primaryAction.label}</Button>
-          <Button href={secondaryAction.href} variant="secondary">
+          <Button href={primaryAction.href} size="lg" className="h-14 px-8 py-0 text-xl">
+            {primaryAction.label}
+          </Button>
+          <Button href={secondaryAction.href} variant="secondary" size="lg" className="h-14 px-8 py-0 text-xl">
             {secondaryAction.label}
           </Button>
         </div>
