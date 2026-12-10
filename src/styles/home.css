@@ -1126,9 +1126,9 @@
     overflow: clip;
     padding: clamp(80px, 11.6vw, 223px) 0;
   }
-  /* Wide screens: the section pins while you scroll and the cards stack and fan out sideways (JS sets data-stack). */
+  /* Wide screens: the section pins while you scroll and the cards rise in from below, one per scroll step (JS sets data-stack). */
   .process[data-stack="on"] .process__track {
-    height: 260vh;
+    height: 300vh;
   }
   .process[data-stack="on"] .process__sticky {
     position: sticky;

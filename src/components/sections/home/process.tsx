@@ -8,8 +8,12 @@ import { processSteps } from "@/content/home";
 /** Stacked-cards scroll motion needs room and a mouse-sized screen; everything else keeps the static row. */
 const STACK_QUERY = "(min-width: 1101px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)";
 
-/** Share of the scroll distance used to fan the stacked cards out; the rest holds the finished row on screen. */
-const SPREAD_END = 0.7;
+/** Share of the scroll distance used for the cards to rise in; the rest holds the finished row on screen. */
+const SPREAD_END = 0.85;
+
+/** How far apart (in scroll progress) each card starts rising, and how long each rise takes. */
+const STAGGER = 0.15;
+const RISE = 0.4;
 
 /** Pink share of each card, so the row reads as five shades from dark to brand pink. */
 const SHADES = [0, 16, 34, 58, 88] as const;
@@ -18,8 +22,8 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 const ease = (t: number) => t * t * (3 - 2 * t);
 
 /**
- * "How we work": on wide screens the section pins while you scroll. The five cards start stacked and tilted in the
- * middle, fan out into a row, each in its own shade from dark to brand pink (motion reference supplied by the person, 2026-12-10;
+ * "How we work": on wide screens the section pins while you scroll. The five cards rise in from the bottom one after
+ * another, each settling into the row in its own shade from dark to brand pink (motion reference supplied by the person, 2026-12-10;
  * horizontal movement only, no per-card highlight). Below 1101px, on short screens and with reduced motion it is the static row of cards.
  */
 export function HomeProcess() {
@@ -53,18 +57,16 @@ export function HomeProcess() {
       const rect = track.getBoundingClientRect();
       const distance = track.offsetHeight - window.innerHeight;
       const p = distance > 0 ? clamp01(-rect.top / distance) : 0;
-      const mid = (processSteps.length - 1) / 2;
+      const q = p / SPREAD_END;
 
       cardRefs.current.forEach((el, i) => {
         const step = processSteps[i];
         if (!el || !step) return;
-        // Outer cards leave the stack first, so the row opens from the middle outwards.
-        const delay = (Math.abs(i - mid) / mid) * 0.2;
-        const spread = ease(clamp01((p / SPREAD_END - (0.2 - delay)) / 0.8));
-        const stackedRot = step.rotate * 1.6;
-        el.style.rotate = `${stackedRot + (step.rotate - stackedRot) * spread}deg`;
-        el.style.translate = `calc(${(mid - i) * (1 - spread)} * (100% + 14px)) 0`;
-        el.style.zIndex = String(processSteps.length - Math.round(Math.abs(i - mid)));
+        // Each card rises from below the stage in turn, then rests in its slot in the row.
+        const t = ease(clamp01((q - i * STAGGER) / RISE));
+        el.style.rotate = `${step.rotate * (1 + (1 - t) * 0.8)}deg`;
+        el.style.translate = `0 calc(${1 - t} * 105vh)`;
+        el.style.zIndex = String(i + 1);
         el.style.backgroundColor = `color-mix(in srgb, var(--home-pink-500) ${SHADES[i] ?? 0}%, var(--home-surface-card-dark))`;
       });
     };
