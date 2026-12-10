@@ -43,8 +43,9 @@ const mod = (n: number, m: number) => ((n % m) + m) % m;
 const FRICTION = 0.95;
 const DRAG_THRESHOLD = 6;
 const KEY_STEP = 80;
-/* Share of the remaining distance a wheel or key pan covers per frame (60fps). */
-const EASE = 0.14;
+/* Time constant (ms) of the ease-out glide toward the pan target: the canvas covers ~63% of the gap every TAU ms,
+   whatever the frame rate. Larger is slower and softer. */
+const TAU = 190;
 /* How long after the last movement the canvas counts as settled. */
 const SETTLE_MS = 160;
 
@@ -189,20 +190,11 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, sizes, className,
       settle = window.setTimeout(() => delete root.dataset.panning, SETTLE_MS);
       setHinted(true);
     };
-    /* Direct pan: drag and flick move the canvas and its target together. */
-    const pan = (dx: number, dy: number) => {
-      offset.current.x += dx;
-      offset.current.y += dy;
-      target.current.x += dx;
-      target.current.y += dy;
-      moving();
-      schedule();
-    };
     const stopGlide = () => {
       cancelAnimationFrame(glide);
       glide = 0;
     };
-    /* Eased pan for wheel and keys (reference-inspired smooth scroll). Instant with reduced motion. */
+    /* Eased pan for wheel, keys, drag and flick: the canvas glides toward the target. Instant with reduced motion. */
     const panTo = (dx: number, dy: number) => {
       target.current.x += dx;
       target.current.y += dy;
@@ -213,7 +205,10 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, sizes, className,
         return;
       }
       if (glide) return;
-      const step = () => {
+      let last = performance.now();
+      const step = (now: number) => {
+        const k = 1 - Math.exp(-Math.min(64, now - last) / TAU);
+        last = now;
         const o = offset.current;
         const t = target.current;
         const rx = t.x - o.x;
@@ -224,8 +219,8 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, sizes, className,
           glide = 0;
           return;
         }
-        o.x += rx * EASE;
-        o.y += ry * EASE;
+        o.x += rx * k;
+        o.y += ry * k;
         moving();
         place();
         glide = requestAnimationFrame(step);
@@ -280,8 +275,6 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, sizes, className,
     const onPointerDown = (event: PointerEvent) => {
       if (event.button !== 0) return;
       stopMomentum();
-      stopGlide();
-      target.current = { ...offset.current };
       dragged = false;
       velocity = { x: 0, y: 0 };
       start = { x: event.clientX, y: event.clientY };
@@ -301,7 +294,7 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, sizes, className,
       const dt = Math.max(1, event.timeStamp - pointer.t);
       velocity = { x: 0.8 * (dx / dt) + 0.2 * velocity.x, y: 0.8 * (dy / dt) + 0.2 * velocity.y };
       pointer = { ...pointer, x: event.clientX, y: event.clientY, t: event.timeStamp };
-      pan(-dx, -dy);
+      panTo(-dx, -dy);
     };
     const onPointerUp = (event: PointerEvent) => {
       if (!pointer || event.pointerId !== pointer.id) return;
@@ -313,7 +306,7 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, sizes, className,
       const step = () => {
         v = { x: v.x * FRICTION, y: v.y * FRICTION };
         if (Math.hypot(v.x, v.y) < 0.3) return stopMomentum();
-        pan(-v.x, -v.y);
+        panTo(-v.x, -v.y);
         momentum = requestAnimationFrame(step);
       };
       momentum = requestAnimationFrame(step);
