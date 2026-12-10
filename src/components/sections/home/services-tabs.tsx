@@ -120,8 +120,6 @@ export function HomeServices() {
                       <p className="svc-card__desc">{s.description}</p>
                       <Button href="/contact" variant="secondary">
                         Book an intro call
-                        {/* eslint-disable-next-line @next/next/no-img-element -- 16px SVG icon */}
-                        <img src={homeAssets.moveRight} alt="" width={16} height={16} />
                       </Button>
                     </li>
                   ) : (

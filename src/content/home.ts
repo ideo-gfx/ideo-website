@@ -49,21 +49,39 @@ export type HomeServiceCategory = {
   services: { name: string; description: string }[];
 };
 
-/* DESIGN copy is from Figma; BUILD / BRANDING / MARKETING copy is PLACEHOLDER. */
+/*
+ * Service names match the Services page (src/content/services.ts) one for one.
+ * Descriptions reuse the service page copy (Ideo Website Rewamp doc) where it
+ * exists; the rest are DRAFT in the same voice, pending approval.
+ */
 export const homeServiceCategories: HomeServiceCategory[] = [
   {
     id: "design",
     label: "DESIGN",
     services: [
       {
-        name: "Web Design",
+        name: "UI/UX Design",
+        description:
+          "Shaping expressive layouts and tactile moments that feel good to use, from first sketch to final screen.",
+      },
+      {
+        name: "Websites",
         description:
           "Thoughtful websites, designed around your audience and made to turn visits into meaningful action.",
       },
       {
-        name: "Branding",
+        name: "Digital Products",
         description:
-          "A distinctive visual language that brings your story to life and keeps every touchpoint consistent.",
+          "Apps and platforms planned, prototyped and tested early so friction fades before development starts.",
+      },
+      {
+        name: "Motion Design",
+        description:
+          "Purposeful movement that guides attention and gives your interface a clear, memorable personality.",
+      },
+      {
+        name: "3D Visuals",
+        description: "Rich 3D renders and scenes that give your product and story depth across web, social and print.",
       },
     ],
   },
@@ -73,13 +91,19 @@ export const homeServiceCategories: HomeServiceCategory[] = [
     services: [
       {
         name: "Web Development",
-        description:
-          "Fast, accessible, responsive builds that stay true to the design and are easy for your team to update.",
+        description: "Building clean, reliable websites and web apps shaped around real user needs.",
       },
       {
-        name: "CMS & E-commerce",
-        description:
-          "Content and commerce platforms set up so you can publish, sell and grow without waiting on developers.",
+        name: "CMS Platforms",
+        description: "Giving your team flexible, intuitive tools to manage and grow content easily.",
+      },
+      {
+        name: "E-Commerce",
+        description: "Creating smooth buying journeys that feel natural from first browse to checkout.",
+      },
+      {
+        name: "Responsive Development",
+        description: "Tuning speed, structure and adaptability across every device and screen size.",
       },
     ],
   },
@@ -88,13 +112,20 @@ export const homeServiceCategories: HomeServiceCategory[] = [
     label: "BRANDING",
     services: [
       {
+        name: "Brand Strategy",
+        description: "Clarifying your story, audience fit, and what sets your brand apart in a crowded room.",
+      },
+      {
         name: "Visual Identity",
-        description:
-          "Logo, colour, type and imagery shaped into one coherent system your audience recognises instantly.",
+        description: "Shaping cohesive color palettes, typography, and graphic language that feel distinctly yours.",
       },
       {
         name: "Logo Creation",
-        description: "A mark built from your story, tested at every size and ready for every surface it will live on.",
+        description: "Crafting simple, memorable marks built to carry meaning across every touchpoint.",
+      },
+      {
+        name: "Brand Guidelines",
+        description: "Giving your team clear rules and examples so your brand stays consistent as it grows.",
       },
     ],
   },
@@ -103,12 +134,20 @@ export const homeServiceCategories: HomeServiceCategory[] = [
     label: "MARKETING",
     services: [
       {
-        name: "Digital Marketing",
-        description: "Campaigns and landing pages designed to reach the right people and turn attention into results.",
+        name: "Digital Campaigns",
+        description: "Designing focused campaigns and experiences that spark genuine curiosity and participation.",
       },
       {
         name: "Social Media",
-        description: "Consistent, on-brand content and motion that keeps your audience engaged across every channel.",
+        description: "Showing up consistently with a human voice that invites real dialogue, not one-way broadcasts.",
+      },
+      {
+        name: "Content Marketing",
+        description: "Shaping stories, visuals, and messages that resonate with how real people think and feel.",
+      },
+      {
+        name: "Video Production",
+        description: "Short films and edits that bring your story to life across campaigns and social channels.",
       },
     ],
   },
