@@ -13,7 +13,7 @@ import { useEffect, useRef } from "react";
  * Off on touch screens and with prefers-reduced-motion.
  */
 const GAP = 12;
-const RADIUS = 64; /* brush radius in px */
+const RADIUS = 78; /* brush radius in px */
 const FOLLOW = 0.16; /* 0-1: how fast the blob catches up with the mouse per frame */
 const TRAIL_MS = 420; /* the trail behind the pointer fades out quickly */
 const IDLE_MS = 60; /* no mouse movement for this long = still */
@@ -80,7 +80,7 @@ export function DotRingField({ className }: { className?: string }) {
           if (d >= 1) continue;
           /* ragged edge: each dot has its own reach */
           const v = 1 - d / (0.72 + 0.28 * hash(c, r));
-          if (v > heat[r * cols + c]) heat[r * cols + c] = Math.min(1, v * 1.5);
+          if (v > heat[r * cols + c]) heat[r * cols + c] = Math.min(1, v * 1.8);
         }
       }
     };
@@ -121,13 +121,13 @@ export function DotRingField({ className }: { className?: string }) {
           alive = true;
           const rnd = hash(c + 91, r + 17);
           const tone = rnd < 0.12 ? GREY : rnd < 0.6 ? PINK_500 : PINK_400;
-          ctx.fillStyle = ctx.strokeStyle = `rgba(${tone},${Math.min(1, 0.2 + v * 1.1).toFixed(2)})`;
+          ctx.fillStyle = ctx.strokeStyle = `rgba(${tone},${Math.min(1, 0.35 + v * 1.2).toFixed(2)})`;
           ctx.beginPath();
           if (v > 0.38) {
-            ctx.arc(c * GAP, r * GAP, 2.4 + v * 0.9, 0, Math.PI * 2);
+            ctx.arc(c * GAP, r * GAP, 2.6 + v * 1.1, 0, Math.PI * 2);
             ctx.stroke();
           } else {
-            ctx.arc(c * GAP, r * GAP, 0.8 + v * 2.2, 0, Math.PI * 2);
+            ctx.arc(c * GAP, r * GAP, 1 + v * 2.4, 0, Math.PI * 2);
             ctx.fill();
           }
         }
