@@ -2,18 +2,14 @@ import type { Metadata } from "next";
 
 import { SiteShell } from "@/components/layout/site-shell";
 import { CtaBanner } from "@/components/sections";
-import {
-  AboutHero,
-  AboutStudio,
-  Achievements,
-  ClientLogos,
-  Journey,
-  SelectedWork,
-  Team,
-} from "@/components/sections/about";
+import { AboutHero, AboutStudio, Achievements, ClientLogos, Journey, SelectedWork } from "@/components/sections/about";
+import { HomeTeam, RevealOnScroll } from "@/components/sections/home";
 import { siteConfig } from "@/config/site";
-import { aboutHero, aboutStudio, achievements, clientLogos, journey, selectedWork, team } from "@/content/about";
+import { aboutHero, aboutStudio, achievements, clientLogos, journey, selectedWork } from "@/content/about";
 import { ctaBanner } from "@/content/services";
+import { barlowCondensed } from "@/lib/fonts";
+
+import "@/styles/home.css";
 
 export const metadata: Metadata = {
   title: "About the Studio, Kochi",
@@ -36,7 +32,11 @@ export default function AboutPage() {
       <Achievements {...achievements} />
       <Journey {...journey} />
       <SelectedWork {...selectedWork} />
-      <Team {...team} />
+      {/* Same team + careers section as the home page */}
+      <div className={`home-page ${barlowCondensed.variable}`}>
+        <RevealOnScroll />
+        <HomeTeam />
+      </div>
       <CtaBanner
         {...ctaBanner}
         secondaryAction={{ ...ctaBanner.secondaryAction, href: `mailto:${siteConfig.contact.email}` }}

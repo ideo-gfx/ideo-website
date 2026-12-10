@@ -4,4 +4,3 @@ export { Achievements } from "./achievements";
 export { ClientLogos } from "./client-logos";
 export { Journey } from "./journey";
 export { SelectedWork } from "./selected-work";
-export { Team } from "./team";
