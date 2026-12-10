@@ -1,3 +1,4 @@
+import { DotRingField } from "@/components/ui";
 import Image from "next/image";
 import type { CSSProperties } from "react";
 
@@ -8,6 +9,7 @@ import { team } from "@/content/home";
 export function HomeTeam() {
   return (
     <section id="team" data-theme="dark" className="team section-dark">
+      <DotRingField />
       <div className="home-container">
         <div className="team__head" data-reveal>
           <h2 className="home-heading">

@@ -25,7 +25,7 @@ export default function WorkPage() {
       <section
         data-theme="dark"
         aria-labelledby="work-title"
-        className="@container relative h-svh overflow-clip bg-neutral-900"
+        className="@container relative isolate h-svh overflow-clip bg-neutral-900"
       >
         <DotRingField />
         <h1 id="work-title" className="sr-only">

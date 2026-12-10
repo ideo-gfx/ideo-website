@@ -1,3 +1,4 @@
+import { DotRingField } from "@/components/ui";
 import type { journey } from "@/content/about";
 
 type JourneyProps = typeof journey;
@@ -12,8 +13,9 @@ export function Journey({ titleLines, description, stages }: JourneyProps) {
     <section
       data-theme="dark"
       aria-labelledby="journey-title"
-      className="bg-neutral-900 py-(--about-section-y) text-neutral-50 lg:pt-[clamp(5rem,calc(5rem+22*(100vw-64rem)/896),6.375rem)] lg:pb-[clamp(5rem,calc(5rem+16*(100vw-64rem)/896),6rem)]"
+      className="relative isolate overflow-clip bg-neutral-900 py-(--about-section-y) text-neutral-50 lg:pt-[clamp(5rem,calc(5rem+22*(100vw-64rem)/896),6.375rem)] lg:pb-[clamp(5rem,calc(5rem+16*(100vw-64rem)/896),6rem)]"
     >
+      <DotRingField />
       <div className="container-content flex flex-col gap-8 lg:gap-[5.5rem]">
         <div className="flex flex-col gap-8 lg:flex-row lg:justify-between">
           <h2

@@ -806,8 +806,16 @@
   /* =========================================================
    Works
    ========================================================= */
-  .works {
+  .works,
+  .team,
+  .process,
+  .testimonials,
+  .services {
     position: relative;
+    isolation: isolate;
+    overflow: clip;
+  }
+  .works {
     overflow: clip;
     padding: var(--home-section-y) 0;
   }

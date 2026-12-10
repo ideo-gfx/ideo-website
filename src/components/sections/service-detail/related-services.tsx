@@ -1,3 +1,4 @@
+import { DotRingField } from "@/components/ui";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -15,8 +16,9 @@ export function RelatedServices({ eyebrow, titleLines, description, services }: 
     <section
       data-theme="dark"
       aria-labelledby="related-title"
-      className="bg-surface py-12 text-fg md:py-16 lg:pt-25 lg:pb-30"
+      className="relative isolate overflow-clip bg-surface py-12 text-fg md:py-16 lg:pt-25 lg:pb-30"
     >
+      <DotRingField />
       <div className="container-content flex flex-col gap-8 lg:gap-[2.375rem]">
         <div className="flex flex-col gap-8 lg:gap-[1.875rem]">
           <p className="text-xs lg:font-medium">{eyebrow}</p>
