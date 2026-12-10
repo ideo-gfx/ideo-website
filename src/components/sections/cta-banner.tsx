@@ -5,15 +5,19 @@ type CtaBannerProps = {
   description: { desktop: string; compact: string };
   primaryAction: { label: string; href: string };
   secondaryAction: { label: string; href: string };
+  /** Let a long title wrap on desktop instead of staying on one line. */
+  wrapTitle?: boolean;
 };
 
 /** "Let's talk" banner (132:2074), shared by most pages. */
-export function CtaBanner({ title, description, primaryAction, secondaryAction }: CtaBannerProps) {
+export function CtaBanner({ title, description, primaryAction, secondaryAction, wrapTitle }: CtaBannerProps) {
   return (
     <section data-theme="light" className="bg-surface py-section text-fg">
       <div className="container-content flex flex-col items-center gap-8 text-center lg:gap-[2.875rem]">
         <div className="flex flex-col items-center gap-8 lg:gap-1.5">
-          <h2 className="text-cta font-medium lg:whitespace-nowrap">{title}</h2>
+          <h2 className={wrapTitle ? "text-cta font-medium text-balance" : "text-cta font-medium lg:whitespace-nowrap"}>
+            {title}
+          </h2>
           <p className="text-md font-medium lg:text-sm">
             <span className="lg:hidden">{description.compact}</span>
             <span className="hidden lg:inline">{description.desktop}</span>

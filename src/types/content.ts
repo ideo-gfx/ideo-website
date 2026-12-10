@@ -138,7 +138,7 @@ export type RelatedService = {
   image: ImageAsset;
 };
 
-/** A service detail page, e.g. /services/web-design (Figma 529:17909). */
+/** A service detail page, one of /services/design, build, branding, marketing (layout: Figma 529:17909). */
 export type ServiceDetail = {
   slug: string;
   /** Breadcrumb trail shown above the hero title on small screens. */
@@ -162,7 +162,8 @@ export type ServiceDetail = {
     titleLines: readonly string[];
     paragraphs: readonly string[];
     scope: readonly ServiceScopeItem[];
-    project: { image: ImageAsset; caption: string };
+    /** Caption is omitted when there is no real project to name. */
+    project: { image: ImageAsset; caption?: string };
   };
   process: { eyebrow: string; titleLines: readonly string[]; steps: readonly ProcessStep[] };
   related: { eyebrow: string; titleLines: readonly string[]; description: string; services: readonly RelatedService[] };

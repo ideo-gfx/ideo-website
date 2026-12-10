@@ -5,8 +5,8 @@ import { SiteShell } from "@/components/layout/site-shell";
 import { CtaBanner, PageHero, ServicesMarquee } from "@/components/sections";
 import { ProcessSteps, RelatedServices, ServiceOverview } from "@/components/sections/service-detail";
 import { siteConfig } from "@/config/site";
-import { getServiceDetail, serviceDetails } from "@/content/service-details";
-import { ctaBanner, marqueeItems } from "@/content/services";
+import { getServiceDetail, serviceCta, serviceDetails } from "@/content/service-details";
+import { marqueeItems } from "@/content/services";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-/** Service detail page, e.g. Web Design (Figma 529:17909, 529:18910, 529:19029). */
+/** Service detail page, one of Design, Build, Branding, Marketing (layout: Figma 529:17909, 529:18910, 529:19029). */
 export default async function ServiceDetailPage({ params }: Props) {
   const detail = getServiceDetail((await params).slug);
   if (!detail) notFound();
@@ -38,8 +38,9 @@ export default async function ServiceDetailPage({ params }: Props) {
       <ProcessSteps {...detail.process} />
       <RelatedServices {...detail.related} />
       <CtaBanner
-        {...ctaBanner}
-        secondaryAction={{ ...ctaBanner.secondaryAction, href: `mailto:${siteConfig.contact.email}` }}
+        {...serviceCta}
+        wrapTitle
+        secondaryAction={{ ...serviceCta.secondaryAction, href: `mailto:${siteConfig.contact.email}` }}
       />
     </SiteShell>
   );

@@ -63,7 +63,7 @@ export function ServiceOverview({ eyebrow, titleLines, paragraphs, scope, projec
               className="object-cover"
             />
           </div>
-          <figcaption className="text-xs lg:font-medium">{project.caption}</figcaption>
+          {project.caption ? <figcaption className="text-xs lg:font-medium">{project.caption}</figcaption> : null}
         </figure>
       </div>
     </section>
