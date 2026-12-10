@@ -1,3 +1,4 @@
+import { getProject } from "@/content/projects";
 import type { WorkArtwork, WorkCard, WorkListing } from "@/types/content";
 
 /**
@@ -5,14 +6,10 @@ import type { WorkArtwork, WorkCard, WorkListing } from "@/types/content";
  * 529:17787 (1920), 529:18623 (951), 529:18603 (768), 529:18579 (466) and
  * 529:18557 (375). Audit: docs/work-listing-audit.md.
  *
- * Titles, tags and years are Figma placeholders ("TGSCO", "Lowaste"). Cards
- * open the case their artwork belongs to (see `cases`); the Hasta La Pista
- * artworks open the placeholder case. Replace both per project before launch.
+ * Each card opens the case its artwork belongs to (see `cases`) and takes its
+ * title, tags and year from that case (`src/content/projects.ts`), so no card
+ * shows a placeholder name.
  */
-
-/* Fallback for artworks that have no case study yet (hotel, bridal, food,
-   Lowaste, plinth): the placeholder case, as before. */
-const CASE_STUDY = "/work/hasta-la-pista";
 
 /* The 10 artworks used across the frames. `crop` copies Figma's image crop
    (percentages of the card image box) where the fill mode is CROP. */
@@ -86,32 +83,44 @@ const art = {
  * (hotel, bridal, food, Lowaste, plinth) were replaced with images of the
  * Fitness, Quotato and Casatale cases (user request 2026-12-10).
  */
-const cases = new Map<string, { href: string; title: string }>([
-  [art.tgsco.src, { href: "/work/telangana", title: "TGSCO" }],
-  [art.jewellery.src, { href: "/work/smith-and-craft", title: "SMITH & CRAFT" }],
-  [art.fashion.src, { href: "/work/weartual-reality", title: "WEARTUAL REALITY" }],
-  [art.hotel.src, { href: "/work/quotato", title: "QUOTATO" }],
-  [art.bridal.src, { href: "/work/fitness", title: "FITNESS APP" }],
-  [art.lowaste.src, { href: "/work/fitness", title: "FITNESS APP" }],
-  [art.food.src, { href: "/work/casatale", title: "CASATALE" }],
-  [art.plinth.src, { href: "/work/casatale", title: "CASATALE" }],
+const cases = new Map<string, string>([
+  [art.tgsco.src, "telangana"],
+  [art.jewellery.src, "smith-and-craft"],
+  [art.fashion.src, "weartual-reality"],
+  [art.hotel.src, "quotato"],
+  [art.bridal.src, "fitness"],
+  [art.lowaste.src, "fitness"],
+  [art.food.src, "casatale"],
+  [art.plinth.src, "casatale"],
+  [art.paper.src, "hasta-la-pista"],
+  [art.phone.src, "hasta-la-pista"],
 ]);
 
-const caseFor = (image: WorkArtwork) => cases.get(image.src) ?? { href: CASE_STUDY, title: "TGSCO" };
+/** Card text comes from the case itself: its name, up to three tags and its year. */
+function caseFor(image: WorkArtwork) {
+  const project = getProject(cases.get(image.src) ?? "hasta-la-pista")!;
+  return {
+    href: `/work/${project.slug}`,
+    /* Hasta La Pista's own title is still "LOREM IPSUM", so its client name is used. */
+    title: (project.placeholder ? project.client : project.title).replace("\n", " "),
+    tags: project.services[0].toUpperCase(),
+    year: String(project.year),
+  };
+}
 
 /** Bride image as cropped on the 1920 left-edge card (529:17805). */
 const bridalEdge: WorkArtwork = { ...art.bridal, crop: { width: 99.92, height: 99.91, left: 0.06, top: 0.05 } };
 
 /* 1920 cards: "TGSCO" with service tags (shown on hover). */
 const large = (image: WorkArtwork): WorkCard => {
-  const { href, title } = caseFor(image);
-  return { title, meta: "WEB DESIGN · UI/UX · ECOMMERCE", image, href };
+  const { href, title, tags } = caseFor(image);
+  return { title, meta: tags, image, href };
 };
 
 /* Smaller frames: name and year. */
-const small = (image: WorkArtwork, title?: string, meta = "2025"): WorkCard => {
-  const found = caseFor(image);
-  return { title: title ?? found.title, meta, image, href: found.href };
+const small = (image: WorkArtwork): WorkCard => {
+  const { href, title, year } = caseFor(image);
+  return { title, meta: year, image, href };
 };
 
 export const workListing: WorkListing = {
@@ -155,7 +164,7 @@ export const workListing: WorkListing = {
    */
   columns: [
     [small(art.tgsco), small(art.tgsco), small(art.tgsco), small(art.tgsco), small(art.tgsco)],
-    [small(art.lowaste, undefined, "2026"), small(art.paper), small(art.tgsco), small(art.phone), small(art.phone)],
+    [small(art.lowaste), small(art.paper), small(art.tgsco), small(art.phone), small(art.phone)],
     [small(art.tgsco), small(art.tgsco), small(art.tgsco), small(art.tgsco), small(art.tgsco)],
   ],
 };
