@@ -47,11 +47,11 @@ const KEY_STEP = 80;
    whatever the frame rate. Larger is slower and softer. */
 const TAU = 190;
 /* Liquid zoom-out: cards shrink to ZOOM_MIN as the canvas speeds up (px per frame at 60fps for the full effect: ZOOM_SPEED),
-   and the scale itself eases (slower out of the zoom than into it) so it never snaps. */
+   and the scale itself eases so it never snaps. */
 const ZOOM_MIN = 0.9;
-const ZOOM_SPEED = 28;
-const ZOOM_IN_TAU = 260;
-const ZOOM_OUT_TAU = 520;
+const ZOOM_SPEED = 18;
+const ZOOM_IN_TAU = 200;
+const ZOOM_OUT_TAU = 200;
 /* How long after the last movement the canvas counts as settled. */
 const SETTLE_MS = 160;
 
@@ -201,7 +201,7 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, sizes, className,
       const o = offset.current;
       const speed = (Math.hypot(o.x - zoomPrev.x, o.y - zoomPrev.y) / Math.max(1, dt)) * (1000 / 60);
       zoomPrev = { x: o.x, y: o.y };
-      const push = "dragging" in root.dataset ? 1 : Math.min(1, speed / ZOOM_SPEED);
+      const push = Math.min(1, speed / ZOOM_SPEED);
       /* Smooth the push itself so single-frame wheel ticks do not flicker the scale. */
       zoomPush += (push - zoomPush) * (1 - Math.exp(-dt / (push > zoomPush ? ZOOM_IN_TAU : ZOOM_OUT_TAU)));
       const eased = zoomPush * zoomPush * (3 - 2 * zoomPush);
