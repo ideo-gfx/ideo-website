@@ -551,6 +551,7 @@
     align-items: flex-start;
     gap: 9px;
     padding: 28px;
+    width: min(460px, 100%);
     border-radius: var(--home-r-3xl);
     background: var(--home-surface-default);
     animation: home-svc-in 420ms var(--home-ease-out);
@@ -571,14 +572,14 @@
   .svc-list > li {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
+    max-width: 100%;
   }
   .svc-chip {
-    display: flex;
-    width: 100%;
-    justify-content: space-between;
+    display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px 10px 10px 24px;
+    gap: 14px;
+    padding: 8px 8px 8px 24px;
     border-radius: var(--home-r-full);
     background: var(--home-surface-default);
     font-size: 14px;
