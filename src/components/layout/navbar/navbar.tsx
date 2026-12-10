@@ -26,7 +26,7 @@ import type { Link as NavLink, NavItem } from "@/types/content";
  */
 
 // Figma: rgba(0,0,0,.3) with a background blur of 20 (CSS blur is half of Figma's radius).
-const glass = "rounded-md bg-nav-glass text-on-nav backdrop-blur-[10px]";
+const glass = "liquid-glass rounded-md text-on-nav";
 
 // Not in Figma (user asked 2026-12-09): soft light fill on hover/focus, readable on light and dark pages.
 const navHover =
@@ -46,6 +46,13 @@ type NavbarProps = {
 export function Navbar({ items, mobileItems, contact }: NavbarProps) {
   return (
     <header className="fixed inset-x-0 top-nav z-40">
+      <svg aria-hidden className="pointer-events-none absolute size-0">
+        <filter id="liquid-glass-refract" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.006 0.014" numOctaves="2" seed="7" result="n" />
+          <feGaussianBlur in="n" stdDeviation="3" result="nb" />
+          <feDisplacementMap in="SourceGraphic" in2="nb" scale="70" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
       <div className="container-content">
         <DesktopNav items={items} contact={contact} />
         <MobileNav items={mobileItems} contact={contact} />
