@@ -2,9 +2,9 @@ import type { ServiceCategory } from "@/types/content";
 
 /**
  * Services page content, copied from the Figma Services page (852:56893).
- * Item links point at the planned service detail routes; only Web Design
- * (/services/web-design) exists so far, the others 404 until their pages are
- * built. The navigation menus in Figma list different services (pending).
+ * Every item opens its category page (/services/design, build, branding,
+ * marketing); see categoryDefinitions below. The navigation menus in Figma
+ * list different services (pending).
  */
 
 const item = (title: string, slug: string) => ({ title, slug, href: `/services/${slug}` });
@@ -50,7 +50,7 @@ export const servicesIntro = {
   description: "From a first idea to an improved product, we design experiences that are clear and intuitive.",
 } as const;
 
-export const serviceCategories: ServiceCategory[] = [
+const categoryDefinitions: ServiceCategory[] = [
   {
     slug: "design",
     order: 1,
@@ -65,8 +65,7 @@ export const serviceCategories: ServiceCategory[] = [
     imageWide: { src: "/images/services/design-wide.png", width: 640, height: 210 },
     items: [
       item("UI/UX design", "ui-ux-design"),
-      // The Web Design detail page (Figma 529:17909, breadcrumb "SERVICES / DESIGN / WEB DESIGN").
-      { title: "Websites", slug: "web-design", href: "/services/web-design" },
+      item("Websites", "web-design"),
       item("Digital Products", "digital-products"),
       item("Motion Design", "motion-design"),
       item("3D Visuals", "3d-visuals"),
@@ -132,6 +131,15 @@ export const serviceCategories: ServiceCategory[] = [
     ],
   },
 ];
+
+/*
+ * There are only four service pages (Design, Build, Branding, Marketing), so
+ * every sub-service row and menu item opens its category page.
+ */
+export const serviceCategories: ServiceCategory[] = categoryDefinitions.map((category) => ({
+  ...category,
+  items: category.items.map((entry) => ({ ...entry, href: `/services/${category.slug}` })),
+}));
 
 export const ctaBanner = {
   title: "Have an Idea in Mind?",
