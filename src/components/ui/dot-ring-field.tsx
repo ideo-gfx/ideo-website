@@ -13,11 +13,13 @@ import { useEffect, useRef } from "react";
  * Off on touch screens and with prefers-reduced-motion.
  */
 const GAP = 12;
-const RADIUS = 64; /* brush radius in px */
+const RADIUS = 92; /* brush radius in px */
+const START_RADIUS = 56; /* small ring area where a movement starts */
+const START_FADE_MS = 1800; /* the start area outlasts the trail so the path reads start to finish */
 const FOLLOW = 0.16; /* 0-1: how fast the blob catches up with the mouse per frame */
-const FADE_MS = 1100; /* time for a lit dot to fade to ~5% while the mouse moves */
+const TRAIL_MS = 420; /* the trail behind the pointer fades out quickly */
 const IDLE_MS = 60; /* no mouse movement for this long = still */
-const IDLE_FADE_MS = 320; /* quick fade-out once the mouse is still */
+const HEAD_FADE_MS = 1600; /* the rings around the pointer fade out slowly once it is still */
 const PINK_500 = "209,92,156"; /* --ideo-pink-500 */
 const PINK_400 = "227,126,178"; /* --ideo-pink-400 */
 const GREY = "163,163,159"; /* --ideo-neutral-400 */
@@ -45,6 +47,7 @@ export function DotRingField({ className }: { className?: string }) {
     let cols = 0;
     let rows = 0;
     let heat = new Float32Array(0);
+    let keep = new Uint8Array(0); /* 1 = dot belongs to a start area and fades slower */
     let tx = 0; /* mouse */
     let ty = 0;
     let sx = 0; /* smoothed blob */
@@ -66,21 +69,25 @@ export function DotRingField({ className }: { className?: string }) {
       cols = Math.ceil(w / GAP) + 1;
       rows = Math.ceil(h / GAP) + 1;
       heat = new Float32Array(cols * rows);
+      keep = new Uint8Array(cols * rows);
     };
 
     /* light every dot within the brush around (x, y) */
-    const stamp = (x: number, y: number) => {
-      const c0 = Math.max(0, Math.floor((x - RADIUS) / GAP));
-      const c1 = Math.min(cols - 1, Math.ceil((x + RADIUS) / GAP));
-      const r0 = Math.max(0, Math.floor((y - RADIUS) / GAP));
-      const r1 = Math.min(rows - 1, Math.ceil((y + RADIUS) / GAP));
+    const stamp = (x: number, y: number, radius = RADIUS, slow = false) => {
+      const c0 = Math.max(0, Math.floor((x - radius) / GAP));
+      const c1 = Math.min(cols - 1, Math.ceil((x + radius) / GAP));
+      const r0 = Math.max(0, Math.floor((y - radius) / GAP));
+      const r1 = Math.min(rows - 1, Math.ceil((y + radius) / GAP));
       for (let r = r0; r <= r1; r++) {
         for (let c = c0; c <= c1; c++) {
-          const d = Math.hypot(c * GAP - x, r * GAP - y) / RADIUS;
+          const d = Math.hypot(c * GAP - x, r * GAP - y) / radius;
           if (d >= 1) continue;
           /* ragged edge: each dot has its own reach */
           const v = 1 - d / (0.72 + 0.28 * hash(c, r));
-          if (v > heat[r * cols + c]) heat[r * cols + c] = Math.min(1, v * 1.5);
+          if (v > heat[r * cols + c]) {
+            heat[r * cols + c] = Math.min(1, v * 1.8);
+            keep[r * cols + c] = slow ? 1 : 0;
+          }
         }
       }
     };
@@ -92,11 +99,7 @@ export function DotRingField({ className }: { className?: string }) {
 
       /* chase the mouse, stamping along the way so fast moves leave no gaps */
       const still = now - lastMove > IDLE_MS;
-      if (hasPointer && still) {
-        /* mouse stopped: the blob stops with it, nothing new is lit */
-        sx = tx;
-        sy = ty;
-      } else if (hasPointer) {
+      if (hasPointer && !still) {
         const k = 1 - Math.pow(1 - FOLLOW, dt / 16.67);
         const nx = sx + (tx - sx) * k;
         const ny = sy + (ty - sy) * k;
@@ -106,14 +109,18 @@ export function DotRingField({ className }: { className?: string }) {
         sy = ny;
       }
 
-      const decay = Math.pow(0.05, dt / (still ? IDLE_FADE_MS : FADE_MS));
+      const trailDecay = Math.pow(0.05, dt / TRAIL_MS);
+      const headDecay = Math.pow(0.05, dt / HEAD_FADE_MS);
+      const startDecay = Math.pow(0.05, dt / START_FADE_MS);
       ctx.clearRect(0, 0, w, h);
       let alive = hasPointer && !still;
       ctx.lineWidth = 1;
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const i = r * cols + c;
-          const v = heat[i] * decay;
+          /* only the rings still around the pointer linger; everything else is trail */
+          const nearHead = still && Math.hypot(c * GAP - sx, r * GAP - sy) < RADIUS * 1.1;
+          const v = heat[i] * (nearHead ? headDecay : keep[i] ? startDecay : trailDecay);
           if (v < 0.04) {
             heat[i] = 0;
             continue;
@@ -122,13 +129,13 @@ export function DotRingField({ className }: { className?: string }) {
           alive = true;
           const rnd = hash(c + 91, r + 17);
           const tone = rnd < 0.12 ? GREY : rnd < 0.6 ? PINK_500 : PINK_400;
-          ctx.fillStyle = ctx.strokeStyle = `rgba(${tone},${Math.min(1, 0.2 + v * 1.1).toFixed(2)})`;
+          ctx.fillStyle = ctx.strokeStyle = `rgba(${tone},${Math.min(1, 0.35 + v * 1.2).toFixed(2)})`;
           ctx.beginPath();
           if (v > 0.38) {
-            ctx.arc(c * GAP, r * GAP, 2.4 + v * 0.9, 0, Math.PI * 2);
+            ctx.arc(c * GAP, r * GAP, 2.6 + v * 1.1, 0, Math.PI * 2);
             ctx.stroke();
           } else {
-            ctx.arc(c * GAP, r * GAP, 0.8 + v * 2.2, 0, Math.PI * 2);
+            ctx.arc(c * GAP, r * GAP, 1 + v * 2.4, 0, Math.PI * 2);
             ctx.fill();
           }
         }
@@ -143,13 +150,17 @@ export function DotRingField({ className }: { className?: string }) {
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
       const r = host.getBoundingClientRect();
-      lastMove = performance.now();
+      const now = performance.now();
+      const starting = !hasPointer || now - lastMove > IDLE_MS;
+      lastMove = now;
       tx = e.clientX - r.left;
       ty = e.clientY - r.top;
-      if (!hasPointer) {
+      if (starting) {
+        /* a new movement begins: mark the start with a small ring area, the blob sets off from there */
         sx = tx;
         sy = ty;
         hasPointer = true;
+        stamp(tx, ty, START_RADIUS, true);
       }
       wake();
     };
