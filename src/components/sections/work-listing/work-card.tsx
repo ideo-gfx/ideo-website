@@ -19,7 +19,7 @@ type WorkCardProps = WorkCardData & {
  * the labels stay visible there and there is no zoom.
  */
 export function WorkCard({ title, meta, image, href, sizes, className }: WorkCardProps) {
-  const { crop } = image;
+  const { crop, position } = image;
 
   return (
     <Link
@@ -38,16 +38,19 @@ export function WorkCard({ title, meta, image, href, sizes, className }: WorkCar
           sizes={sizes}
           className={cn(
             "absolute max-w-none",
-            !crop && "size-full object-cover",
+            !crop && "size-full",
+            "object-cover",
             "transition-transform duration-700 ease-(--ease-out-expo) motion-reduce:transition-none can-hover:group-hover/work:scale-105",
           )}
           style={
-            crop && {
-              width: `${crop.width}%`,
-              height: `${crop.height}%`,
-              left: `${crop.left}%`,
-              top: `${crop.top}%`,
-            }
+            position
+              ? { objectPosition: position }
+              : crop && {
+                  width: `${crop.width}%`,
+                  height: `${crop.height}%`,
+                  left: `${crop.left}%`,
+                  top: `${crop.top}%`,
+                }
           }
         />
       </div>

@@ -10,7 +10,7 @@ type Props = Pick<Project, "title" | "client" | "year" | "summary" | "services" 
 export function CaseHeader({ title, client, year, summary, services, website }: Props) {
   return (
     <header className="flex flex-col gap-(--case-title-gap) fold:flex-row fold:items-start">
-      <h1 className="text-(length:--case-title-fs) leading-(--case-title-lh) font-bold text-neutral-50 fold:w-(--case-title-col) fold:shrink-0 2xl:whitespace-nowrap">
+      <h1 className="text-(length:--case-title-fs) leading-(--case-title-lh) font-bold whitespace-pre-line text-neutral-50 fold:w-(--case-title-col) fold:shrink-0 2xl:whitespace-pre">
         {title}
       </h1>
 

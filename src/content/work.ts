@@ -1,3 +1,4 @@
+import { getProject } from "@/content/projects";
 import type { WorkArtwork, WorkCard, WorkListing } from "@/types/content";
 
 /**
@@ -5,12 +6,10 @@ import type { WorkArtwork, WorkCard, WorkListing } from "@/types/content";
  * 529:17787 (1920), 529:18623 (951), 529:18603 (768), 529:18579 (466) and
  * 529:18557 (375). Audit: docs/work-listing-audit.md.
  *
- * Every title, tag and year is a Figma placeholder ("TGSCO", "Lowaste"), and
- * every card links to the only case study that exists. Replace both per
- * project before launch.
+ * Each card opens the case its artwork belongs to (see `cases`) and takes its
+ * title, tags and year from that case (`src/content/projects.ts`), so no card
+ * shows a placeholder name.
  */
-
-const CASE_STUDY = "/work/hasta-la-pista";
 
 /* The 10 artworks used across the frames. `crop` copies Figma's image crop
    (percentages of the card image box) where the fill mode is CROP. */
@@ -22,50 +21,50 @@ const art = {
     height: 1024,
   },
   hotel: {
-    src: "/images/work/listing/hotel-tablet.jpg",
-    alt: "A tablet showing a hotel website with the heading “Experience Hospitality Excellence”",
-    width: 1448,
-    height: 1086,
-    crop: { width: 121.34, height: 113.81, left: -10.53, top: -6.56 },
+    src: "/images/work/quotato/identity.jpg",
+    alt: "A desktop monitor showing the Quotato quotation dashboard",
+    width: 2400,
+    height: 1174,
   },
   bridal: {
-    src: "/images/work/listing/bridal-laptop.jpg",
-    alt: "A laptop showing a bridal wear store with the heading “Trendy Picks at Pocket-Friendly Prices”",
-    width: 1547,
-    height: 1600,
+    src: "/images/work/fitness/campaign-1.jpg",
+    alt: "A hand holding a phone with a dark fitness app with lime-green accents",
+    width: 1086,
+    height: 1448,
+    position: "50% 40%",
   },
   food: {
-    src: "/images/work/listing/food-laptop.jpg",
-    alt: "A laptop on a black plinth showing a venue website that reads “A haven for food and entertainment”",
-    width: 736,
-    height: 1221,
-    crop: { width: 100, height: 256.74, left: 0, top: -119.05 },
+    src: "/images/work/casatale/campaign-1.jpg",
+    alt: "Three phones showing the Casatale Interiors mobile site",
+    width: 1440,
+    height: 1542,
+    position: "50% 28%",
   },
   fashion: {
     src: "/images/work/listing/fashion-kiosk.jpg",
     alt: "A shop-front kiosk showing a fashion store page that reads “Elevate Your Everyday”",
     width: 1600,
     height: 1201,
-    crop: { width: 99.95, height: 100, left: 0, top: 0 },
   },
   jewellery: {
     src: "/images/about/smith-craft-laptop.png",
     alt: "A laptop showing a jewellery website with the heading “A Legacy of Five Generations”",
     width: 1121,
     height: 1403,
+    position: "50% 40%",
   },
   lowaste: {
-    src: "/images/work/listing/lowaste-laptop.jpg",
-    alt: "A laptop on a green plinth showing the Lowaste website, “Waste Management for a Greener Future”",
-    width: 1230,
-    height: 1278,
+    src: "/images/work/fitness/campaign-2.jpg",
+    alt: "A phone showing a fitness dashboard with activity cards in the dark",
+    width: 1122,
+    height: 1402,
+    position: "50% 62%",
   },
   plinth: {
-    src: "/images/work/listing/plinth-laptop.jpg",
-    alt: "A laptop on a grey plinth showing a dark hotel website",
-    width: 1600,
-    height: 900,
-    crop: { width: 99.99, height: 100, left: 0.01, top: 0 },
+    src: "/images/work/casatale/identity.jpg",
+    alt: "A laptop showing the Casatale Interiors website",
+    width: 1440,
+    height: 706,
   },
   paper: {
     src: "/images/work/hasta-la-pista/identity.png",
@@ -81,24 +80,48 @@ const art = {
   },
 } satisfies Record<string, WorkArtwork>;
 
-/** Bride image as cropped on the 1920 left-edge card (529:17805). */
-const bridalEdge: WorkArtwork = { ...art.bridal, crop: { width: 99.92, height: 99.91, left: 0.06, top: 0.05 } };
+/**
+ * Which case study each artwork opens, matched by what the photo shows
+ * (the Figma frames only name the TGSCO card). The old placeholder photos
+ * (hotel, bridal, food, Lowaste, plinth) were replaced with images of the
+ * Fitness, Quotato and Casatale cases (user request 2026-12-10).
+ */
+const cases = new Map<string, string>([
+  [art.tgsco.src, "telangana"],
+  [art.jewellery.src, "smith-and-craft"],
+  [art.fashion.src, "weartual-reality"],
+  [art.hotel.src, "quotato"],
+  [art.bridal.src, "fitness"],
+  [art.lowaste.src, "fitness"],
+  [art.food.src, "casatale"],
+  [art.plinth.src, "casatale"],
+  [art.paper.src, "hasta-la-pista"],
+  [art.phone.src, "hasta-la-pista"],
+]);
+
+/** Card text comes from the case itself: its name, up to three tags and its year. */
+function caseFor(image: WorkArtwork) {
+  const project = getProject(cases.get(image.src) ?? "hasta-la-pista")!;
+  return {
+    href: `/work/${project.slug}`,
+    /* Hasta La Pista's own title is still "LOREM IPSUM", so its client name is used. */
+    title: (project.placeholder ? project.client : project.title).replace("\n", " "),
+    tags: project.services[0].toUpperCase(),
+    year: String(project.year),
+  };
+}
 
 /* 1920 cards: "TGSCO" with service tags (shown on hover). */
-const large = (image: WorkArtwork): WorkCard => ({
-  title: "TGSCO",
-  meta: "WEB DESIGN · UI/UX · ECOMMERCE",
-  image,
-  href: CASE_STUDY,
-});
+const large = (image: WorkArtwork): WorkCard => {
+  const { href, title, tags } = caseFor(image);
+  return { title, meta: tags, image, href };
+};
 
 /* Smaller frames: name and year. */
-const small = (image: WorkArtwork, title = "TGSCO", meta = "2025"): WorkCard => ({
-  title,
-  meta,
-  image,
-  href: CASE_STUDY,
-});
+const small = (image: WorkArtwork): WorkCard => {
+  const { href, title, year } = caseFor(image);
+  return { title, meta: year, image, href };
+};
 
 export const workListing: WorkListing = {
   title: "Our work",
@@ -121,7 +144,7 @@ export const workListing: WorkListing = {
       { x: -977, y: 449, card: large(art.food) },
       { x: -977, y: 1049, card: large(art.tgsco) },
       { x: -348, y: 49, card: large(art.plinth) },
-      { x: -348, y: 649, card: large(bridalEdge) },
+      { x: -348, y: 649, card: large(art.bridal) },
       { x: -348, y: 1249, card: large(art.tgsco) },
       { x: 240, y: -351, card: large(art.food) },
       { x: 240, y: 249, card: large(art.hotel) },
@@ -141,7 +164,7 @@ export const workListing: WorkListing = {
    */
   columns: [
     [small(art.tgsco), small(art.tgsco), small(art.tgsco), small(art.tgsco), small(art.tgsco)],
-    [small(art.lowaste, "Lowaste", "2026"), small(art.paper), small(art.tgsco), small(art.phone), small(art.phone)],
+    [small(art.lowaste), small(art.paper), small(art.tgsco), small(art.phone), small(art.phone)],
     [small(art.tgsco), small(art.tgsco), small(art.tgsco), small(art.tgsco), small(art.tgsco)],
   ],
 };

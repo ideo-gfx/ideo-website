@@ -61,6 +61,8 @@ export type CaseStoryBlock = {
  */
 export type Project = {
   slug: string;
+  /** Draft case that is routable but left out of the "Next case" chain. */
+  placeholder?: boolean;
   /** Large page heading. */
   title: string;
   client: string;
@@ -83,6 +85,8 @@ export type Project = {
 /** Card artwork on the Work listing. `crop` repeats Figma's CROP fill as
  * percentages of the image box; without it the image covers the box. */
 export type WorkArtwork = ImageAsset & {
+  /** CSS object-position for the cover crop, to keep the subject in a landscape card. */
+  position?: string;
   crop?: { width: number; height: number; left: number; top: number };
 };
 
