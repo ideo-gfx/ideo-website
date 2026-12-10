@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
-import { Button } from "@/components/ui";
+import { Button, DotRingField } from "@/components/ui";
 import { homeProjects, workCursorLabel, type HomeProject } from "@/content/home";
 
 import { WorkCursorArea } from "./work-cursor";
@@ -42,6 +42,7 @@ export function HomeWorks() {
   const right = homeProjects.filter((p) => p.col === "right");
   return (
     <section id="work" data-theme="dark" className="works section-dark">
+      <DotRingField />
       <div className="home-container works__inner">
         <h2 className="works__title home-heading" data-reveal>
           Selected Work.{" "}

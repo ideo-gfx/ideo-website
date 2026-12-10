@@ -807,9 +807,12 @@
    Works
    ========================================================= */
   .works {
+    position: relative;
+    overflow: clip;
     padding: var(--home-section-y) 0;
   }
   .works__inner {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
