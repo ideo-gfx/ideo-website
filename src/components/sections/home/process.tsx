@@ -82,7 +82,6 @@ export function HomeProcess() {
         const w = wobble(clamp01((q - i * STAGGER) / RISE)) * 0.038;
         el.style.translate = `0 calc(${1 - t} * 105vh)`;
         el.style.scale = `${1 + w} ${1 - w}`;
-        el.style.transformOrigin = "50% 100%";
         el.style.zIndex = String(i + 1);
         el.style.backgroundColor = `color-mix(in srgb, var(--home-pink-500) ${SHADES[i] ?? 0}%, var(--home-surface-card-dark))`;
       });

@@ -1152,7 +1152,7 @@
   .process__cards {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 14px;
+    gap: 28px;
     padding: 0;
     margin: 0;
     list-style: none;
@@ -1201,10 +1201,10 @@
     opacity: 0.7;
   }
 
-  /* The tilted cards poke ~14px out on the left and ~7px on the right; inset the row so the visible edges sit evenly inside the gutters. */
+  /* The incline pokes the corners ~10px out on each side; inset the row so the visible edges sit evenly inside the gutters. */
   @media (min-width: 1101px) {
     .process__cards {
-      padding-inline: 18px 11px;
+      padding-inline: 12px;
     }
   }
 
