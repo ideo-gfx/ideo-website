@@ -21,7 +21,6 @@ type InfiniteCanvasProps = {
   /** Size of the repeating tile, as CSS lengths. */
   tileWidth: string;
   tileHeight: string;
-  reveal?: boolean;
   sizes: string;
   className?: string;
   style?: CSSProperties;
@@ -44,8 +43,15 @@ const mod = (n: number, m: number) => ((n % m) + m) % m;
 const FRICTION = 0.95;
 const DRAG_THRESHOLD = 6;
 const KEY_STEP = 80;
-/* Share of the remaining distance a wheel or key pan covers per frame (60fps). */
-const EASE = 0.14;
+/* Time constant (ms) of the ease-out glide toward the pan target: the canvas covers ~63% of the gap every TAU ms,
+   whatever the frame rate. Larger is slower and softer. */
+const TAU = 190;
+/* Liquid zoom-out: cards shrink to ZOOM_MIN as the canvas speeds up (px per frame at 60fps for the full effect: ZOOM_SPEED),
+   and the scale itself eases so it never snaps. */
+const ZOOM_MIN = 0.9;
+const ZOOM_SPEED = 18;
+const ZOOM_IN_TAU = 200;
+const ZOOM_OUT_TAU = 200;
 /* How long after the last movement the canvas counts as settled. */
 const SETTLE_MS = 160;
 
@@ -70,7 +76,7 @@ function useMotionPreview() {
  * its Figma position, so the first screen is the frame; after mount the
  * cards are positioned with transforms and wrapped around the tile.
  */
-export function InfiniteCanvas({ slots, tileWidth, tileHeight, reveal, sizes, className, style }: InfiniteCanvasProps) {
+export function InfiniteCanvas({ slots, tileWidth, tileHeight, sizes, className, style }: InfiniteCanvasProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const probeRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
@@ -175,6 +181,11 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, reveal, sizes, cl
     let momentum = 0;
     let glide = 0;
     let settle = 0;
+    let zoomFrame = 0;
+    let zoomLast = 0;
+    let lastMove = 0;
+    let zoomPush = 0;
+    let zoomPrev = { x: 0, y: 0 };
 
     const schedule = () => {
       if (!frame)
@@ -184,26 +195,44 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, reveal, sizes, cl
         });
     };
     /* Marks the canvas as moving (cards ease down in the motion preview) until it settles. */
+    const zoomLoop = (now: number) => {
+      const dt = Math.min(64, now - zoomLast);
+      zoomLast = now;
+      const o = offset.current;
+      const speed = (Math.hypot(o.x - zoomPrev.x, o.y - zoomPrev.y) / Math.max(1, dt)) * (1000 / 60);
+      zoomPrev = { x: o.x, y: o.y };
+      const push = Math.min(1, speed / ZOOM_SPEED);
+      /* Smooth the push itself so single-frame wheel ticks do not flicker the scale. */
+      zoomPush += (push - zoomPush) * (1 - Math.exp(-dt / (push > zoomPush ? ZOOM_IN_TAU : ZOOM_OUT_TAU)));
+      const eased = zoomPush * zoomPush * (3 - 2 * zoomPush);
+      root.style.setProperty("--zoom", String(1 - (1 - ZOOM_MIN) * eased));
+      if (zoomPush < 0.002 && push === 0 && now - lastMove > 250) {
+        root.style.setProperty("--zoom", "1");
+        zoomPush = 0;
+        zoomFrame = 0;
+        return;
+      }
+      zoomFrame = requestAnimationFrame(zoomLoop);
+    };
+    const startZoom = () => {
+      if (zoomFrame || reduceMotion.matches) return;
+      zoomLast = performance.now();
+      zoomPrev = { ...offset.current };
+      zoomFrame = requestAnimationFrame(zoomLoop);
+    };
     const moving = () => {
+      lastMove = performance.now();
+      startZoom();
       root.dataset.panning = "";
       clearTimeout(settle);
       settle = window.setTimeout(() => delete root.dataset.panning, SETTLE_MS);
       setHinted(true);
     };
-    /* Direct pan: drag and flick move the canvas and its target together. */
-    const pan = (dx: number, dy: number) => {
-      offset.current.x += dx;
-      offset.current.y += dy;
-      target.current.x += dx;
-      target.current.y += dy;
-      moving();
-      schedule();
-    };
     const stopGlide = () => {
       cancelAnimationFrame(glide);
       glide = 0;
     };
-    /* Eased pan for wheel and keys (reference-inspired smooth scroll). Instant with reduced motion. */
+    /* Eased pan for wheel, keys, drag and flick: the canvas glides toward the target. Instant with reduced motion. */
     const panTo = (dx: number, dy: number) => {
       target.current.x += dx;
       target.current.y += dy;
@@ -214,7 +243,10 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, reveal, sizes, cl
         return;
       }
       if (glide) return;
-      const step = () => {
+      let last = performance.now();
+      const step = (now: number) => {
+        const k = 1 - Math.exp(-Math.min(64, now - last) / TAU);
+        last = now;
         const o = offset.current;
         const t = target.current;
         const rx = t.x - o.x;
@@ -225,8 +257,8 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, reveal, sizes, cl
           glide = 0;
           return;
         }
-        o.x += rx * EASE;
-        o.y += ry * EASE;
+        o.x += rx * k;
+        o.y += ry * k;
         moving();
         place();
         glide = requestAnimationFrame(step);
@@ -281,8 +313,6 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, reveal, sizes, cl
     const onPointerDown = (event: PointerEvent) => {
       if (event.button !== 0) return;
       stopMomentum();
-      stopGlide();
-      target.current = { ...offset.current };
       dragged = false;
       velocity = { x: 0, y: 0 };
       start = { x: event.clientX, y: event.clientY };
@@ -302,7 +332,7 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, reveal, sizes, cl
       const dt = Math.max(1, event.timeStamp - pointer.t);
       velocity = { x: 0.8 * (dx / dt) + 0.2 * velocity.x, y: 0.8 * (dy / dt) + 0.2 * velocity.y };
       pointer = { ...pointer, x: event.clientX, y: event.clientY, t: event.timeStamp };
-      pan(-dx, -dy);
+      panTo(-dx, -dy);
     };
     const onPointerUp = (event: PointerEvent) => {
       if (!pointer || event.pointerId !== pointer.id) return;
@@ -314,7 +344,7 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, reveal, sizes, cl
       const step = () => {
         v = { x: v.x * FRICTION, y: v.y * FRICTION };
         if (Math.hypot(v.x, v.y) < 0.3) return stopMomentum();
-        pan(-v.x, -v.y);
+        panTo(-v.x, -v.y);
         momentum = requestAnimationFrame(step);
       };
       momentum = requestAnimationFrame(step);
@@ -356,6 +386,7 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, reveal, sizes, cl
       stopMomentum();
       stopGlide();
       clearTimeout(settle);
+      cancelAnimationFrame(zoomFrame);
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
       root.removeEventListener("pointerdown", onPointerDown);
@@ -371,9 +402,9 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, reveal, sizes, cl
   useEffect(() => {
     const root = rootRef.current;
     const cursor = cursorRef.current;
-    if (!preview || !root || !cursor || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (!root || !cursor || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const label = cursor.firstElementChild as HTMLElement;
+    const label = cursor.firstElementChild!.firstElementChild as HTMLElement;
     let raf = 0;
     const at = { x: 0, y: 0 };
     const to = { x: 0, y: 0 };
@@ -387,6 +418,7 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, reveal, sizes, cl
     };
     const onMove = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
+      const onCard = !!(event.target as Element | null)?.closest?.("a") && !("dragging" in root.dataset);
       const box = root.getBoundingClientRect();
       to.x = event.clientX - box.left;
       to.y = event.clientY - box.top;
@@ -395,8 +427,7 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, reveal, sizes, cl
         at.y = to.y;
         shown = true;
       }
-      const onCard = !!(event.target as Element | null)?.closest?.("a") && !("dragging" in root.dataset);
-      label.textContent = onCard ? "View ↗" : "Drag";
+      label.textContent = onCard ? "View" : "Drag";
       if (onCard) cursor.dataset.card = "";
       else delete cursor.dataset.card;
       cursor.dataset.visible = "";
@@ -421,8 +452,11 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, reveal, sizes, cl
     <div
       ref={rootRef}
       data-work-preview={preview || undefined}
-      className={cn("group/canvas absolute inset-0 touch-none overflow-clip select-none", className)}
-      style={style}
+      className={cn(
+        "group/canvas absolute inset-0 touch-none overflow-clip select-none can-hover:cursor-none",
+        className,
+      )}
+      style={{ ...style, "--zoom": 1 } as CSSProperties}
     >
       <div
         ref={probeRef}
@@ -448,36 +482,36 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, reveal, sizes, cl
             >
               {/* Load reveal (motion only). The settle scale only runs in the motion preview. */}
               <div
-                className="animate-work-reveal transition-transform duration-500 ease-(--ease-out-expo) group-data-dragging/canvas:group-data-work-preview/canvas:scale-96 group-data-panning/canvas:group-data-work-preview/canvas:scale-96 motion-reduce:animate-none"
+                className="scale-(--zoom) animate-work-reveal will-change-[scale] motion-reduce:animate-none"
                 style={{ animationDelay: `${slot.delay}ms` }}
               >
-                <WorkCard {...slot.card} reveal={reveal} zoom={preview} sizes={sizes} />
+                <WorkCard {...slot.card} sizes={sizes} />
               </div>
             </li>
           );
         })}
       </ul>
+      <div
+        ref={cursorRef}
+        aria-hidden
+        className="group/cursor pointer-events-none absolute top-0 left-0 z-10 hidden can-hover:block"
+      >
+        {/* Same button as the home page Selected Work cursor: light fill, spaced caps, pink arrow. */}
+        <span className="flex -translate-x-1/2 -translate-y-1/2 scale-60 items-center gap-2 rounded-[2px] bg-neutral-50 px-[18px] py-2.5 text-sm/5 font-medium tracking-[0.12em] whitespace-nowrap text-neutral-900 uppercase opacity-0 transition-[opacity,scale] duration-300 ease-(--ease-out-expo) group-data-visible/cursor:scale-100 group-data-visible/cursor:opacity-100 motion-reduce:transition-none">
+          <span>View</span>
+          <span className="text-pink-500 not-group-data-card/cursor:hidden">↗</span>
+        </span>
+      </div>
       {preview && (
-        <>
-          <div
-            ref={cursorRef}
-            aria-hidden
-            className="group/cursor pointer-events-none absolute top-0 left-0 z-10 hidden can-hover:block"
-          >
-            <span className="block -translate-x-1/2 -translate-y-1/2 scale-50 rounded-pill bg-neutral-50 px-4 py-2 text-xs font-bold whitespace-nowrap text-neutral-900 opacity-0 transition-[opacity,scale] duration-300 ease-(--ease-out-expo) group-data-visible/cursor:scale-100 group-data-visible/cursor:opacity-100 group-data-card/cursor:group-data-visible/cursor:scale-110">
-              Drag
-            </span>
-          </div>
-          <p
-            aria-hidden
-            className={cn(
-              "pointer-events-none absolute bottom-8 left-1/2 z-10 -translate-x-1/2 rounded-pill border border-neutral-50/20 bg-neutral-900/60 px-4 py-2 text-xs whitespace-nowrap text-neutral-350 backdrop-blur-md transition-[opacity,translate] duration-700 ease-(--ease-out-expo)",
-              hinted && "translate-y-4 opacity-0",
-            )}
-          >
-            Drag or scroll to explore
-          </p>
-        </>
+        <p
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute bottom-8 left-1/2 z-10 -translate-x-1/2 rounded-pill border border-neutral-50/20 bg-neutral-900/60 px-4 py-2 text-xs whitespace-nowrap text-neutral-350 backdrop-blur-md transition-[opacity,translate] duration-700 ease-(--ease-out-expo)",
+            hinted && "translate-y-4 opacity-0",
+          )}
+        >
+          Drag or scroll to explore
+        </p>
       )}
     </div>
   );

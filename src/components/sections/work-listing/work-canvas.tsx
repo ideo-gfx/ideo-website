@@ -22,7 +22,6 @@ export function WorkCanvas({ canvas }: Pick<WorkListing, "canvas">) {
   return (
     <InfiniteCanvas
       className="hidden lg:block"
-      reveal
       sizes="(min-width: 1920px) 457px, 24vw"
       tileWidth={`calc(${canvas.width} * var(--u))`}
       tileHeight={`calc(${canvas.height} * var(--u))`}
