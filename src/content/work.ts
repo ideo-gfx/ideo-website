@@ -6,8 +6,8 @@ import type { WorkArtwork, WorkCard, WorkListing } from "@/types/content";
  * 529:18557 (375). Audit: docs/work-listing-audit.md.
  *
  * Titles, tags and years are Figma placeholders ("TGSCO", "Lowaste"). Cards
- * whose artwork belongs to a case study open it (see `cases`); the rest still
- * open the placeholder case. Replace both per project before launch.
+ * open the case their artwork belongs to (see `cases`); the Hasta La Pista
+ * artworks open the placeholder case. Replace both per project before launch.
  */
 
 /* Fallback for artworks that have no case study yet (hotel, bridal, food,
@@ -24,24 +24,22 @@ const art = {
     height: 1024,
   },
   hotel: {
-    src: "/images/work/listing/hotel-tablet.jpg",
-    alt: "A tablet showing a hotel website with the heading “Experience Hospitality Excellence”",
-    width: 1448,
-    height: 1086,
-    crop: { width: 121.34, height: 113.81, left: -10.53, top: -6.56 },
+    src: "/images/work/quotato/identity.jpg",
+    alt: "A desktop monitor showing the Quotato quotation dashboard",
+    width: 2400,
+    height: 1174,
   },
   bridal: {
-    src: "/images/work/listing/bridal-laptop.jpg",
-    alt: "A laptop showing a bridal wear store with the heading “Trendy Picks at Pocket-Friendly Prices”",
-    width: 1547,
-    height: 1600,
+    src: "/images/work/fitness/campaign-1.jpg",
+    alt: "A hand holding a phone with a dark fitness app with lime-green accents",
+    width: 1086,
+    height: 1448,
   },
   food: {
-    src: "/images/work/listing/food-laptop.jpg",
-    alt: "A laptop on a black plinth showing a venue website that reads “A haven for food and entertainment”",
-    width: 736,
-    height: 1221,
-    crop: { width: 100, height: 256.74, left: 0, top: -119.05 },
+    src: "/images/work/casatale/campaign-1.jpg",
+    alt: "Three phones showing the Casatale Interiors mobile site",
+    width: 1440,
+    height: 1542,
   },
   fashion: {
     src: "/images/work/listing/fashion-kiosk.jpg",
@@ -57,17 +55,16 @@ const art = {
     height: 1403,
   },
   lowaste: {
-    src: "/images/work/listing/lowaste-laptop.jpg",
-    alt: "A laptop on a green plinth showing the Lowaste website, “Waste Management for a Greener Future”",
-    width: 1230,
-    height: 1278,
+    src: "/images/work/fitness/campaign-2.jpg",
+    alt: "A phone showing a fitness dashboard with activity cards in the dark",
+    width: 1122,
+    height: 1402,
   },
   plinth: {
-    src: "/images/work/listing/plinth-laptop.jpg",
-    alt: "A laptop on a grey plinth showing a dark hotel website",
-    width: 1600,
-    height: 900,
-    crop: { width: 99.99, height: 100, left: 0.01, top: 0 },
+    src: "/images/work/casatale/identity.jpg",
+    alt: "A laptop showing the Casatale Interiors website",
+    width: 1440,
+    height: 706,
   },
   paper: {
     src: "/images/work/hasta-la-pista/identity.png",
@@ -85,13 +82,19 @@ const art = {
 
 /**
  * Which case study each artwork opens, matched by what the photo shows
- * (the Figma frames only name the TGSCO card). Cases with no card artwork yet
- * (Fitness, Quotato, Casatale) are not reachable from the listing.
+ * (the Figma frames only name the TGSCO card). The old placeholder photos
+ * (hotel, bridal, food, Lowaste, plinth) were replaced with images of the
+ * Fitness, Quotato and Casatale cases (user request 2026-12-10).
  */
 const cases = new Map<string, { href: string; title: string }>([
   [art.tgsco.src, { href: "/work/telangana", title: "TGSCO" }],
   [art.jewellery.src, { href: "/work/smith-and-craft", title: "SMITH & CRAFT" }],
   [art.fashion.src, { href: "/work/weartual-reality", title: "WEARTUAL REALITY" }],
+  [art.hotel.src, { href: "/work/quotato", title: "QUOTATO" }],
+  [art.bridal.src, { href: "/work/fitness", title: "FITNESS APP" }],
+  [art.lowaste.src, { href: "/work/fitness", title: "FITNESS APP" }],
+  [art.food.src, { href: "/work/casatale", title: "CASATALE" }],
+  [art.plinth.src, { href: "/work/casatale", title: "CASATALE" }],
 ]);
 
 const caseFor = (image: WorkArtwork) => cases.get(image.src) ?? { href: CASE_STUDY, title: "TGSCO" };
@@ -152,7 +155,7 @@ export const workListing: WorkListing = {
    */
   columns: [
     [small(art.tgsco), small(art.tgsco), small(art.tgsco), small(art.tgsco), small(art.tgsco)],
-    [small(art.lowaste, "Lowaste", "2026"), small(art.paper), small(art.tgsco), small(art.phone), small(art.phone)],
+    [small(art.lowaste, undefined, "2026"), small(art.paper), small(art.tgsco), small(art.phone), small(art.phone)],
     [small(art.tgsco), small(art.tgsco), small(art.tgsco), small(art.tgsco), small(art.tgsco)],
   ],
 };
