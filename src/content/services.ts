@@ -1,7 +1,8 @@
 import type { ServiceCategory } from "@/types/content";
 
 /**
- * Services page content, copied from the Figma Services page (852:56893).
+ * Services page content. Hero, intro and card copy come from the "Ideo Website
+ * Rewamp" Google Doc (2026-12-09); the rest is from the Figma Services page (852:56893).
  * Item links point at the planned service detail routes; only Web Design
  * (/services/web-design) exists so far, the others 404 until their pages are
  * built. The navigation menus in Figma list different services (pending).
@@ -11,12 +12,13 @@ const item = (title: string, slug: string) => ({ title, slug, href: `/services/$
 
 export const servicesHero = {
   // Desktop frame reads "EXPERIENCE."; the tablet and mobile frames read "EXPERIENCE.." (typo, not copied).
-  titleLines: ["FROM", "IDEA TO", "EXPERIENCE."],
+  // Copy from the "Ideo Website Rewamp" Google Doc (Services - Landing Page), 2026-12-09.
+  titleLines: ["MAKE THEM", "FALL IN LOVE."],
   introLines: [
-    "UI/UX, website and app design from our Kochi team,",
-    "bringing clarity to every stage of your product.",
+    "Great brands don’t settle for small talk.",
+    "We blend art, strategy, and tech to craft experiences people genuinely connect with and leave an everlasting impression.",
   ],
-  primaryAction: { label: "Start a Project", href: "/contact" },
+  primaryAction: { label: "Start a Conversation", href: "/contact" },
   secondaryAction: { label: "Explore Services", href: "#what-we-do" },
   image: {
     desktop: { src: "/images/services/hero-desktop.png", width: 580, height: 560 },
@@ -47,7 +49,8 @@ export const marqueeItems = [
 export const servicesIntro = {
   eyebrow: "WHAT WE DO",
   titleLines: ["ONE CREATIVE PARTNER.", "EVERY STAGE COVERED."],
-  description: "From a first idea to an improved product, we design experiences that are clear and intuitive.",
+  description:
+    "From the first hello to lifelong loyalty, we shape every touchpoint around how real people think, feel, and connect.",
 } as const;
 
 export const serviceCategories: ServiceCategory[] = [
@@ -55,7 +58,8 @@ export const serviceCategories: ServiceCategory[] = [
     slug: "design",
     order: 1,
     title: "Design",
-    description: "User-centred interfaces for websites and apps, planned, prototyped, and designed for clarity.",
+    description:
+      "Good design isn’t just seen - it’s felt. We turn everyday interactions into thoughtful digital experiences that feel natural, intuitive, and worth coming back to.",
     image: {
       src: "/images/services/design.png",
       alt: "Laptop showing a jewellery brand website with a model wearing a diamond necklace",
@@ -77,7 +81,7 @@ export const serviceCategories: ServiceCategory[] = [
     order: 2,
     title: "Build",
     description:
-      "Beautiful ideas deserve a powerful build. We create responsive websites and digital platforms that are made to grow with you.",
+      "Beautiful ideas deserve to work beautifully. We bring design and technology together to build digital spaces that adapt, perform, and grow with you.",
     image: {
       src: "/images/services/build.png",
       alt: "Fashion store screen showing a menswear and womenswear catalogue between clothing rails",
@@ -96,7 +100,8 @@ export const serviceCategories: ServiceCategory[] = [
     slug: "branding",
     order: 3,
     title: "Branding",
-    description: "A consistent visual language for your brand, from identity to reusable interface components.",
+    description:
+      "People remember how a brand makes them feel. We uncover what makes you distinct and give your brand a personality people recognize, relate to, and trust.",
     image: {
       src: "/images/services/branding.png",
       alt: "Bridal fashion website on a laptop with a model in a red embroidered lehenga",
@@ -116,7 +121,7 @@ export const serviceCategories: ServiceCategory[] = [
     order: 4,
     title: "Marketing",
     description:
-      "Content with a purpose, not just a presence. We bring your story to life across campaigns, social channels and film.",
+      "Don’t just reach people-give them a reason to stay. We turn stories into real conversations and lasting connections between brands and people.",
     image: {
       src: "/images/services/marketing.png",
       alt: "Waste management website on a monitor with a green low-poly city illustration",
