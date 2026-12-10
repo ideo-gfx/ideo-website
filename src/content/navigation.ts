@@ -1,28 +1,26 @@
+import { serviceCategories } from "@/content/services";
 import type { Link, NavItem } from "@/types/content";
 
 /*
  * Navigation copied from the Figma Navbar component (852:58353).
- * The desktop/tablet mega menu, the mobile menu and the Services page list
- * different services; each is kept as drawn until the final list is agreed.
+ * The Service dropdown (desktop, tablet and mobile) lists the same four
+ * categories and links as the Services page cards (requested 2026-12-10).
  * Mobile "Tools" and "Studio" go to About and Contact, as the Figma
  * prototype links them (Navbar 909:29070). "Pricing" has no page or
  * prototype link, so it opens the Home page pricing section.
  */
 
+/** Service menu groups: the four categories of the Services page, each with the same links as its card. */
+const serviceMenuGroups = (format: (title: string) => string = (title) => title) =>
+  serviceCategories.map((category) => ({
+    title: format(category.title),
+    links: category.items.map(({ title, href }) => ({ label: title, href })),
+  }));
+
 /** Desktop and tablet bar (state=Navbar, Navbar-medium). */
 export const mainNav: NavItem[] = [
   { label: "Home", href: "/" },
-  {
-    label: "Service",
-    href: "/services",
-    groups: [
-      { title: "design", links: [{ label: "Web Design", href: "/services/web-design" }, l("Branding")] },
-      { title: "build", links: [l("Websites"), l("Mobile Apps"), l("Saas Applications"), l("UX Audit")] },
-      { title: "branding", links: [l("Logo Design")] },
-      { title: "Marketing", links: [l("Digital Marketing")] },
-      { title: "How we works ?", links: [l("Digital Marketing")] },
-    ],
-  },
+  { label: "Service", href: "/services", groups: serviceMenuGroups() },
   { label: "Work", href: "/work" },
   { label: "About", href: "/about" },
 ];
@@ -30,28 +28,7 @@ export const mainNav: NavItem[] = [
 /** Mobile menu (state=Navbar small-expanded / small-services open). */
 export const mobileNav: NavItem[] = [
   { label: "Home", href: "/" },
-  {
-    label: "Services",
-    href: "/services",
-    groups: [
-      {
-        title: "DESIGN",
-        links: [{ label: "Web design", href: "/services/web-design" }, l("Branding"), l("Animation")],
-      },
-      {
-        title: "BUILD",
-        links: [
-          l("Websites"),
-          l("Apps"),
-          l("AI implementation"),
-          l("AI automation"),
-          l("3D configurators"),
-          l("Maintenance & hosting"),
-        ],
-      },
-      { title: "FILM", links: [l("Corporate films"), l("Event films"), l("Photography")] },
-    ],
-  },
+  { label: "Services", href: "/services", groups: serviceMenuGroups((title) => title.toUpperCase()) },
   { label: "Work", href: "/work" },
   { label: "Tools", href: "/about" },
   { label: "Studio", href: "/contact" },
@@ -80,8 +57,3 @@ export const legalLinks: Link[] = [
   { label: "Privacy policy", href: "/privacy-policy" },
   { label: "Terms & Conditions", href: "/terms" },
 ];
-
-/** Menu entries are labels only in Figma; each links to the Services page until detail pages exist. */
-function l(label: string): Link {
-  return { label, href: "/services" };
-}
