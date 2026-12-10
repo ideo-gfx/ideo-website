@@ -32,14 +32,14 @@ The 1920 frame has the newest copy. The build uses it at every width.
 | Team             | no eyebrow                                                                                         | 466 adds "06 / OUR TEAM"                                                                                                     |
 | CTA banner       | shared CTA                                                                                         | 951 copy differs                                                                                                             |
 
-Achievement card back faces: Figma uses the same text on all three cards. Built as one shared string (`achievements.backText`).
+Achievement cards: Figma has a hover flip to a back face (same text on all three). Removed on request, 2026-12-10; cards show the front face only.
 
 ## 3. Sections
 
 1. **Hero**: two-line H1 (break after "PEOPLE," on desktop), tagline, intro, two images (704:716 width split at desktop, 460 tall), signature line and "SCROLL TO MEET THE STUDIO ↓" anchor to the next section.
 2. **Clients**: "Good company. Great collaborations.", "TRUSTED BY" label, divider, infinite logo marquee with right-edge fade.
 3. **About the studio** (`#about-the-studio`, dark): title, description, three numbered principles.
-4. **Achievements**: title, three stat cards (10 / 25+ / 01) with icons; cards flip on hover at desktop.
+4. **Achievements**: title, three stat cards (10 / 25+ / 01) with icons.
 5. **Journey** (dark): heading, description, three stages (UNDERSTAND, EXPLORE & DESIGN, REFINE) with pink numbers.
 6. **Selected work**: heading, description, two project cards.
 7. **Team**: the home page `HomeTeam` section (heading, one profile card, "EXPLORE CAREERS" card), so About and Home always match. Replaces the two-portrait Figma layout (decision 2026-12-10).
@@ -70,23 +70,22 @@ Fluid values use `clamp()` between 1024 and 1920 px, as on the Services page. Th
 - < 480 (375, 466 frames): single column.
 - md 768: hero images side by side, journey stages in a row, project and team cards in two columns.
 - fold 951: tagline and intro side by side.
-- lg 1024+: desktop layout, card flip, team cards with rounded green background.
+- lg 1024+: desktop layout, team cards with rounded green background.
 
 ## 6. Interactions (from Figma prototype)
 
-| Element                  | Trigger               | Behaviour                                                        | Built                                                                                                                                                                |
-| ------------------------ | --------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Logo marquee (531:42490) | auto                  | −1929.6 px (one set of 12) over 48.24 s, linear, loops           | `animate-logo-marquee`, list duplicated with `aria-hidden` copy                                                                                                      |
-| Stat cards               | hover (desktop)       | swap to back face with users icon and text, 350 ms smart animate | 3D Y-axis flip, 350 ms, only with a hover-capable pointer at lg. Figma's smart animate rotates in-plane; the flip is the closest readable equivalent. Needs sign-off |
-| Project cards            | hover / press / leave | scale 1.025 over 220 ms; pressed opacity 88% and scale 1.012     | as specified                                                                                                                                                         |
-| Scroll cue               | click                 | jump to About the studio                                         | anchor link                                                                                                                                                          |
-| Footer graphic           | load                  | loops in this frame                                              | shared footer plays it once (open question from Services page)                                                                                                       |
+| Element                  | Trigger               | Behaviour                                                    | Built                                                           |
+| ------------------------ | --------------------- | ------------------------------------------------------------ | --------------------------------------------------------------- |
+| Logo marquee (531:42490) | auto                  | −1929.6 px (one set of 12) over 48.24 s, linear, loops       | `animate-logo-marquee`, list duplicated with `aria-hidden` copy |
+| Project cards            | hover / press / leave | scale 1.025 over 220 ms; pressed opacity 88% and scale 1.012 | as specified                                                    |
+| Scroll cue               | click                 | jump to About the studio                                     | anchor link                                                     |
+| Footer graphic           | load                  | loops in this frame                                          | shared footer plays it once (open question from Services page)  |
 
-Reduced motion stops the marquee and the flip through the global `prefers-reduced-motion` rule.
+Reduced motion stops the marquee through the global `prefers-reduced-motion` rule.
 
 ## 7. Assets
 
-`public/images/about/`: `smith-craft-laptop.png`, `digital-craft-tablet.jpg`, `icons/{award,handshake,lightbulb,users}.svg`, `clients/*.svg` (12 placeholders). All exported from Figma.
+`public/images/about/`: `smith-craft-laptop.png`, `digital-craft-tablet.jpg`, `icons/{award,handshake,lightbulb,users}.svg` (users icon now unused), `clients/*.svg` (12 placeholders). All exported from Figma.
 
 ## 8. Normalised in the build
 
@@ -101,7 +100,7 @@ Reduced motion stops the marquee and the flip through the global `prefers-reduce
 2. Real team names, roles and photos.
 3. Real projects for the two recognition cards, and where they link.
 4. Separate back-face text for each achievement card?
-5. Confirm the 3D flip for stat cards, and whether the footer graphic should loop.
+5. Whether the footer graphic should loop.
 6. `/work` (listing) and `/contact` routes are not built yet.
 
 ## 10. Build check

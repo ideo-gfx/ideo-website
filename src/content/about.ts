@@ -69,9 +69,6 @@ export type AchievementIcon = "award" | "handshake" | "lightbulb";
 
 export const achievements = {
   title: "Thoughtful Design. Built Around Real User Needs.",
-  /** Shown on the back of every card on hover (desktop). Figma uses one text for all three. */
-  backText:
-    "We build lasting relationships by delivering creative, user-focused solutions that exceed expectations, meet business goals, and drive long-term client success.",
   items: [
     { icon: "award", value: "10", label: "Years of creative experience" },
     { icon: "handshake", value: "25+", label: "Happy clients across industries" },
