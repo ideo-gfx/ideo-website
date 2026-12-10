@@ -504,7 +504,7 @@
   .svc-body {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    min-height: 520px;
+    min-height: 480px;
   }
   .svc-body__left {
     display: flex;
@@ -541,37 +541,44 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 8px;
-    width: min(392px, 100%);
+    justify-content: flex-start;
+    gap: 12px;
+    width: 100%;
   }
   .svc-card {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 9px;
-    padding: 20px;
+    padding: 28px;
     border-radius: var(--home-r-3xl);
     background: var(--home-surface-default);
     animation: home-svc-in 420ms var(--home-ease-out);
   }
 
   .svc-card__name {
-    font-size: 14px;
+    font-size: 16px;
     line-height: 24px;
     font-weight: 700;
   }
   .svc-card__desc {
-    font-size: 14px;
-    line-height: 24px;
+    max-width: 52ch;
+    font-size: 16px;
+    line-height: 26px;
     color: var(--home-text-secondary);
     margin-bottom: 1px;
   }
+  .svc-list > li {
+    display: flex;
+    flex-direction: column;
+  }
   .svc-chip {
-    display: inline-flex;
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
     align-items: center;
     gap: 10px;
-    padding: 6px 6px 6px 20px;
+    padding: 10px 10px 10px 24px;
     border-radius: var(--home-r-full);
     background: var(--home-surface-default);
     font-size: 14px;
