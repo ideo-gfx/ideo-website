@@ -239,3 +239,54 @@
     }
   }
 }
+
+/*
+ * Button hover fill (see components/ui/button-hover-fx.tsx): a circle grows from
+ * the pointer and fills the button. Colours follow the section theme:
+ * primary + secondary fill with the theme text colour, outline fills pink.
+ * Unlayered on purpose so the hover text colour beats the utility classes.
+ */
+[data-fx] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  --fx-fill: var(--ui-fg);
+  --fx-text: var(--ui-surface);
+}
+[data-fx="outline"] {
+  --fx-fill: var(--ui-action);
+  --fx-text: var(--ui-on-action);
+}
+/* The navbar is always dark glass, whatever section theme is below it */
+header [data-fx] {
+  --fx-fill: var(--ideo-neutral-50);
+  --fx-text: var(--ideo-neutral-900);
+}
+header [data-fx="outline"] {
+  --fx-fill: var(--ui-action);
+  --fx-text: var(--ui-on-action);
+}
+[data-fx]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: var(--fx, 50%);
+  top: var(--fy, 50%);
+  width: calc(var(--fr, 100px) * 2);
+  height: calc(var(--fr, 100px) * 2);
+  margin: calc(var(--fr, 100px) * -1) 0 0 calc(var(--fr, 100px) * -1);
+  border-radius: 9999px;
+  background: var(--fx-fill);
+  transform: scale(0);
+  transition: transform 520ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1));
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-fx]:not(:disabled):hover::before {
+    transform: scale(1);
+  }
+  [data-fx]:not(:disabled):hover {
+    color: var(--fx-text);
+    transition-delay: 90ms;
+  }
+}

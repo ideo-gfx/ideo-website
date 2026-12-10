@@ -1,4 +1,5 @@
 export { ArtDirectedImage } from "./art-directed-image";
+export { ButtonHoverFx } from "./button-hover-fx";
 export { Button, buttonClasses, type ButtonProps } from "./button";
 export { DotRingField } from "./dot-ring-field";
 export { Container } from "./container";

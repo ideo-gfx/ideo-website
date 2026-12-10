@@ -1,3 +1,4 @@
+import { ButtonHoverFx } from "@/components/ui";
 import type { Metadata, Viewport } from "next";
 
 import { siteConfig } from "@/config/site";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         {children}
+        <ButtonHoverFx />
       </body>
     </html>
   );
