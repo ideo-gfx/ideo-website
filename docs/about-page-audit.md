@@ -15,7 +15,7 @@ Route: `/about`. Code: `src/app/about/page.tsx`, sections in `src/components/sec
 ## 1. Launch blockers
 
 1. **"Trusted by" logos are payment brands, not clients.** The Clients component (531:42485) shows Sofort, Apple Pay, Mastercard, Visa, Amazon, Affirm, Paysafe, Klarna, Google Pay, Stripe, Elo and Payoneer. Showing them under "TRUSTED BY" claims a relationship that does not exist. They are built as placeholders and must be swapped for real client logos (same 93×64 box, grey fill) before launch.
-2. **Team section is placeholder.** Both portraits are labelled "GURUPRAKASH, Founder · Design lead" and look like stock photos.
+2. **Team section is placeholder.** It is the home page team section (one "GURUPRAKASH, Founder · Design lead" profile, photo is placeholder).
 3. **Recognition cards are placeholder.** At 1920 both cards read "SMITH & CRAFT / WEB DESIGN · UI/UX · INTERIORS" and reuse the hero images. The smaller frames show DEFAB and GOLDEN CREST with other images. Both cards link to `/work`, which is not built yet.
 
 ## 2. Copy differences between frames
@@ -42,7 +42,7 @@ Achievement card back faces: Figma uses the same text on all three cards. Built 
 4. **Achievements**: title, three stat cards (10 / 25+ / 01) with icons; cards flip on hover at desktop.
 5. **Journey** (dark): heading, description, three stages (UNDERSTAND, EXPLORE & DESIGN, REFINE) with pink numbers.
 6. **Selected work**: heading, description, two project cards.
-7. **Team**: heading, description, two portrait cards, "EXPLORE CAREERS" card with "Mail to us" button.
+7. **Team**: the home page `HomeTeam` section (heading, one profile card, "EXPLORE CAREERS" card), so About and Home always match. Replaces the two-portrait Figma layout (decision 2026-12-10).
 8. **CTA banner + footer**: shared components from the Services page.
 
 ## 4. Tokens added
@@ -86,7 +86,7 @@ Reduced motion stops the marquee and the flip through the global `prefers-reduce
 
 ## 7. Assets
 
-`public/images/about/`: `smith-craft-laptop.png`, `digital-craft-tablet.jpg`, `team-member-1.png`, `team-member-2.jpg`, `icons/{award,handshake,lightbulb,users}.svg`, `clients/*.svg` (12 placeholders). All exported from Figma.
+`public/images/about/`: `smith-craft-laptop.png`, `digital-craft-tablet.jpg`, `icons/{award,handshake,lightbulb,users}.svg`, `clients/*.svg` (12 placeholders). All exported from Figma.
 
 ## 8. Normalised in the build
 
