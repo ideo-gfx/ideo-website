@@ -17,7 +17,7 @@ const RADIUS = 64; /* brush radius in px */
 const FOLLOW = 0.16; /* 0-1: how fast the blob catches up with the mouse per frame */
 const FADE_MS = 1100; /* time for a lit dot to fade to ~5% while the mouse moves */
 const IDLE_MS = 60; /* no mouse movement for this long = still */
-const IDLE_FADE_MS = 320; /* quick fade-out once the mouse is still */
+const IDLE_FADE_MS = 1000; /* slight slow fade-out around the mouse once it is still */
 const PINK_500 = "209,92,156"; /* --ideo-pink-500 */
 const PINK_400 = "227,126,178"; /* --ideo-pink-400 */
 const GREY = "163,163,159"; /* --ideo-neutral-400 */
