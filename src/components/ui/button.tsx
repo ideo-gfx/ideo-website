@@ -7,12 +7,13 @@ type Variant = "primary" | "secondary" | "outline";
 type Size = "sm" | "md" | "lg";
 
 /*
- * Matches the pill `btn` on the final Figma pages, which defines no hover,
+ * Matches the pill `btn` on the final Figma pages (side padding is larger than
+ * Figma's 12px: 16/20/24px by size, approved by the person 2026-12-10), which defines no hover,
  * pressed or disabled variants, so none are added. The Design System page's
  * older button style (12px radius, #BC4989) is not used.
  */
 const base =
-  "inline-flex shrink-0 items-center justify-center gap-2.5 rounded-pill px-3 text-md font-medium whitespace-nowrap " +
+  "inline-flex shrink-0 items-center justify-center gap-2.5 rounded-pill text-md font-medium whitespace-nowrap " +
   "transition-colors duration-(--duration-base) ease-standard disabled:pointer-events-none";
 
 const variants: Record<Variant, string> = {
@@ -25,9 +26,9 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-8 py-0.5", // 32px: mobile navbar
-  md: "h-10 py-2", // 40px: navbar, CTA
-  lg: "h-12 py-3", // 48px: hero
+  sm: "h-8 px-4 py-0.5", // 32px: mobile navbar
+  md: "h-10 px-5 py-2", // 40px: navbar, CTA
+  lg: "h-12 px-6 py-3", // 48px: hero
 };
 
 type Shared = { variant?: Variant; size?: Size };
