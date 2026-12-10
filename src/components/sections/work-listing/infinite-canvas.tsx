@@ -387,12 +387,6 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, sizes, className,
     const onMove = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
       const onCard = !!(event.target as Element | null)?.closest?.("a") && !("dragging" in root.dataset);
-      /* The "View" button is on for everyone; the "Drag" label elsewhere is motion-preview only. */
-      if (!onCard && !preview) {
-        shown = false;
-        delete cursor.dataset.visible;
-        return;
-      }
       const box = root.getBoundingClientRect();
       to.x = event.clientX - box.left;
       to.y = event.clientY - box.top;
@@ -426,7 +420,10 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, sizes, className,
     <div
       ref={rootRef}
       data-work-preview={preview || undefined}
-      className={cn("group/canvas absolute inset-0 touch-none overflow-clip select-none", className)}
+      className={cn(
+        "group/canvas absolute inset-0 touch-none overflow-clip select-none can-hover:cursor-none",
+        className,
+      )}
       style={style}
     >
       <div
@@ -453,7 +450,7 @@ export function InfiniteCanvas({ slots, tileWidth, tileHeight, sizes, className,
             >
               {/* Load reveal (motion only). The settle scale only runs in the motion preview. */}
               <div
-                className="animate-work-reveal transition-transform duration-500 ease-(--ease-out-expo) group-data-dragging/canvas:group-data-work-preview/canvas:scale-96 group-data-panning/canvas:group-data-work-preview/canvas:scale-96 motion-reduce:animate-none"
+                className="animate-work-reveal transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1.25,0.36,1)] group-data-dragging/canvas:scale-90 group-data-panning/canvas:scale-90 motion-reduce:animate-none motion-reduce:transition-none"
                 style={{ animationDelay: `${slot.delay}ms` }}
               >
                 <WorkCard {...slot.card} sizes={sizes} />
