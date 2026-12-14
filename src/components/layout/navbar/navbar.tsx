@@ -46,6 +46,9 @@ type NavbarProps = {
 export function Navbar({ items, mobileItems, contact }: NavbarProps) {
   // Lighter glass while the page rests at the very top.
   const [atTop, setAtTop] = useState(true);
+  // An open dropdown or menu switches to the same glass as the scrolled state.
+  const [desktopOpen, setDesktopOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   // The work pages open on a dark canvas, so they keep the dark glass.
   const lightTop = !pathname.startsWith("/work");
@@ -57,7 +60,7 @@ export function Navbar({ items, mobileItems, contact }: NavbarProps) {
   }, []);
 
   return (
-    <header className="fixed inset-x-0 top-nav z-40" data-top={atTop && lightTop}>
+    <header className="fixed inset-x-0 top-nav z-40" data-top={atTop && lightTop && !desktopOpen && !mobileOpen}>
       <svg aria-hidden className="pointer-events-none absolute size-0">
         <filter id="liquid-glass-refract" x="0" y="0" width="100%" height="100%">
           <feTurbulence type="fractalNoise" baseFrequency="0.006 0.014" numOctaves="2" seed="7" result="n" />
@@ -66,8 +69,8 @@ export function Navbar({ items, mobileItems, contact }: NavbarProps) {
         </filter>
       </svg>
       <div className="container-content">
-        <DesktopNav items={items} contact={contact} />
-        <MobileNav items={mobileItems} contact={contact} />
+        <DesktopNav items={items} contact={contact} onOpenChange={setDesktopOpen} />
+        <MobileNav items={mobileItems} contact={contact} onOpenChange={setMobileOpen} />
       </div>
     </header>
   );
@@ -77,8 +80,17 @@ export function Navbar({ items, mobileItems, contact }: NavbarProps) {
 /* Tablet and desktop (768px and up)                                          */
 /* ------------------------------------------------------------------------ */
 
-function DesktopNav({ items, contact }: { items: NavItem[]; contact: NavLink }) {
+function DesktopNav({
+  items,
+  contact,
+  onOpenChange,
+}: {
+  items: NavItem[];
+  contact: NavLink;
+  onOpenChange: (open: boolean) => void;
+}) {
   const [open, setOpen] = useState(false);
+  useEffect(() => onOpenChange(open), [open, onOpenChange]);
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -197,8 +209,17 @@ function DesktopNav({ items, contact }: { items: NavItem[]; contact: NavLink }) 
 /* Mobile (below 768px)                                                       */
 /* ------------------------------------------------------------------------ */
 
-function MobileNav({ items, contact }: { items: NavItem[]; contact: NavLink }) {
+function MobileNav({
+  items,
+  contact,
+  onOpenChange,
+}: {
+  items: NavItem[];
+  contact: NavLink;
+  onOpenChange: (open: boolean) => void;
+}) {
   const [view, setView] = useState<"closed" | "menu" | string>("closed");
+  useEffect(() => onOpenChange(view !== "closed"), [view, onOpenChange]);
   const panelId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
