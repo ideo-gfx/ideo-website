@@ -146,6 +146,9 @@ const REEL_SCROLL_RANGE = 1000;
 const REEL_SMOOTHING_MS = 110;
 /** Ease is cut short once the zoom is this close (0-1) to where it is going. */
 const SNAP_DISTANCE = 0.012;
+/** Extra scroll kept during the end of the ease, and how long it takes to play out. */
+const CARRY_MAX = 600;
+const GLIDE_MS = 260;
 
 /**
  * Scroll-scrubbed expand for a section (show reel).
@@ -173,6 +176,7 @@ export function useScrollLockedExpand(ref: RefObject<HTMLElement | null>, frameR
     let frame = 0;
     let last = 0;
     let touchY = 0;
+    let carry = 0; // scroll received after the zoom was already aiming at its end
 
     const jump = (y: number) => window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
     const pathY = (p: number) => startY + (topY - startY) * p;
@@ -192,6 +196,23 @@ export function useScrollLockedExpand(ref: RefObject<HTMLElement | null>, frameR
         jump(startY);
       }
       lastY = window.scrollY;
+      if (carry !== 0) {
+        glide(carry);
+        carry = 0;
+      }
+    };
+
+    /** Move the page by `total` px over a short ease-out, so no scroll input is lost. */
+    const glide = (total: number) => {
+      const from = window.scrollY;
+      const t0 = performance.now();
+      const run = (now: number) => {
+        const p = Math.min(1, (now - t0) / GLIDE_MS);
+        jump(from + total * (1 - (1 - p) ** 3));
+        lastY = window.scrollY;
+        if (p < 1) requestAnimationFrame(run);
+      };
+      requestAnimationFrame(run);
     };
 
     const tick = (now: number) => {
@@ -214,6 +235,7 @@ export function useScrollLockedExpand(ref: RefObject<HTMLElement | null>, frameR
 
     const engage = (from: 0 | 1) => {
       mode = "scrub";
+      carry = 0;
       if (from === 0) {
         startY = window.scrollY + frameCentreOffset();
         topY = window.scrollY + el.getBoundingClientRect().top;
@@ -236,14 +258,13 @@ export function useScrollLockedExpand(ref: RefObject<HTMLElement | null>, frameR
     const step = (dy: number) => {
       if (dy === 0) return false;
       if (mode === "scrub") {
-        // Already aiming at the end and the user keeps going: release now instead
-        // of making them wait for the ease to finish.
+        // Already aiming at the end and the user keeps going: keep that extra
+        // scroll and glide the page by it once the zoom has finished easing in.
         if ((dy > 0 && target >= 1) || (dy < 0 && target <= 0)) {
-          shown = target;
-          setProgress(shown);
-          settle();
-          return false;
+          carry = Math.max(-CARRY_MAX, Math.min(CARRY_MAX, carry + dy));
+          return true;
         }
+        carry = 0;
         scrub(dy);
         return true;
       }
