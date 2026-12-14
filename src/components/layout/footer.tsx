@@ -16,7 +16,7 @@ const address = `${contact.address.street}, ${contact.address.locality}, ${conta
  */
 export function Footer() {
   return (
-    <footer data-theme="light" className="bg-surface text-fg">
+    <footer data-theme="light" className="overflow-x-clip bg-surface text-fg">
       <div className="container-content flex flex-col gap-10 py-section lg:flex-row lg:items-start lg:justify-between lg:pt-[5.1875rem] lg:pb-[6.4375rem]">
         <div className="flex flex-col gap-10 lg:min-h-[23.625rem] lg:w-[57.4375rem] lg:max-w-full lg:justify-between">
           <div className="flex flex-col gap-10 lg:flex-row lg:gap-[7.8125rem]">
@@ -88,8 +88,8 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="hidden aspect-[521/378] shrink-0 lg:block lg:w-[min(32.5625rem,36%)]">
-          <DotBlob className="block size-full" />
+        <div className="relative hidden aspect-[521/378] shrink-0 lg:block lg:w-[min(32.5625rem,36%)]">
+          <DotBlob />
         </div>
       </div>
     </footer>

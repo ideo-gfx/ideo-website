@@ -12,6 +12,7 @@ import { useEffect, useRef } from "react";
  * screens and prefers-reduced-motion get the still shape.
  */
 const COUNT = 6500;
+const MARGIN = 0.6; /* drawing area reaches this far past the blob's box on every side */
 const BUCKETS = 28; /* colour steps; dots of one colour are drawn in one path */
 const BLUE: [number, number, number] = [74, 168, 255];
 const PURPLE: [number, number, number] = [166, 108, 255];
@@ -63,8 +64,12 @@ export function DotBlob({ className }: { className?: string }) {
       return { front: `rgba(${c[0]},${c[1]},${c[2]},0.9)`, back: `rgba(${mix(c, NAVY, 0.6).join(",")},0.35)` };
     });
 
-    let w = 0;
+    let w = 0; /* canvas size: the blob's box plus a margin all round */
     let h = 0;
+    let bw = 0; /* the blob's own box */
+    let bh = 0;
+    let mx = 0;
+    let my = 0;
     let dpr = 1;
     let scale = 1;
     let raf = 0;
@@ -83,13 +88,19 @@ export function DotBlob({ className }: { className?: string }) {
     const resize = () => {
       const r = host.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = Math.max(1, Math.round(r.width));
-      h = Math.max(1, Math.round(r.height));
+      bw = Math.max(1, Math.round(r.width));
+      bh = Math.max(1, Math.round(r.height));
+      mx = Math.round(bw * MARGIN);
+      my = Math.round(bh * MARGIN);
+      w = bw + mx * 2;
+      h = bh + my * 2;
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
-      scale = Math.min(w, h) * 0.36;
+      canvas.style.left = `${-mx}px`;
+      canvas.style.top = `${-my}px`;
+      scale = Math.min(bw, bh) * 0.36;
     };
 
     const frame = () => {
@@ -185,20 +196,32 @@ export function DotBlob({ className }: { className?: string }) {
     }
 
     const onMove = (event: PointerEvent) => {
+      const box = host.getBoundingClientRect();
+      const padX = box.width * 0.25;
+      const padY = box.height * 0.25;
+      const inside =
+        event.clientX > box.left - padX &&
+        event.clientX < box.right + padX &&
+        event.clientY > box.top - padY &&
+        event.clientY < box.bottom + padY;
+      if (!inside) {
+        if (hovering) onLeave();
+        return;
+      }
       const r = canvas.getBoundingClientRect();
       px = event.clientX - r.left;
       py = event.clientY - r.top;
-      goalY = ((px - w / 2) / w) * 0.7;
-      goalX = ((py - h / 2) / h) * 0.5;
+      goalY = ((px - w / 2) / bw) * 0.7;
+      goalX = ((py - h / 2) / bh) * 0.5;
       hovering = true;
       wake();
     };
-    const onLeave = () => {
+    function onLeave() {
       hovering = false;
       goalX = 0;
       goalY = 0;
       wake();
-    };
+    }
 
     resize();
     frame();
@@ -214,18 +237,16 @@ export function DotBlob({ className }: { className?: string }) {
     io.observe(host);
 
     if (interactive.matches) {
-      host.addEventListener("pointermove", onMove);
-      host.addEventListener("pointerleave", onLeave);
+      window.addEventListener("pointermove", onMove, { passive: true });
     }
 
     return () => {
       cancelAnimationFrame(raf);
       observer.disconnect();
       io.disconnect();
-      host.removeEventListener("pointermove", onMove);
-      host.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("pointermove", onMove);
     };
   }, []);
 
-  return <canvas ref={ref} aria-hidden className={className} />;
+  return <canvas ref={ref} aria-hidden className={className} style={{ position: "absolute", pointerEvents: "none" }} />;
 }
