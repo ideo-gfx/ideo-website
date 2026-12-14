@@ -20,7 +20,7 @@ export function Logo({
   preload?: boolean;
 }) {
   return (
-    <Link href="/" aria-label="IDEO Graphics, home" className={cn("inline-flex shrink-0", className)}>
+    <Link href="/" aria-label="IDEO Graphics, home" className={cn("relative inline-flex shrink-0", className)}>
       <Image
         src="/brand/ideo-logo-white.svg"
         alt="IDEO Graphics"
@@ -28,7 +28,17 @@ export function Logo({
         height={56}
         preload={preload}
         unoptimized
-        className={cn("w-auto", imageClassName)}
+        className={cn("logo-light w-auto", imageClassName)}
+      />
+      {/* Dark wordmark, shown by CSS in the navbar's light resting state */}
+      <Image
+        src="/brand/ideo-logo-dark.svg"
+        alt=""
+        aria-hidden
+        width={158}
+        height={56}
+        unoptimized
+        className={cn("logo-dark pointer-events-none absolute top-0 left-0 w-auto opacity-0", imageClassName)}
       />
     </Link>
   );
