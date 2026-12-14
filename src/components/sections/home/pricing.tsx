@@ -7,19 +7,14 @@ export function HomePricing() {
   return (
     <section id="pricing" data-theme="light" className="pricing">
       <div className="home-container">
-        <h2 className="pricing__title home-heading" data-reveal>
+        <h2 className="pricing__title home-heading">
           BUILD YOUR
           <br />
           PRICE.
         </h2>
         <div className="pricing__grid">
-          {pricingPlans.map((p, i) => (
-            <article
-              key={p.label}
-              className="price-card"
-              style={{ background: p.tone, "--reveal-index": i } as CSSProperties}
-              data-reveal
-            >
+          {pricingPlans.map((p) => (
+            <article key={p.label} className="price-card" style={{ background: p.tone }} data-reveal>
               <p className="price-card__label">{p.label}</p>
               <p className="price-card__price">{p.price}</p>
               <p className="price-card__per">per month</p>

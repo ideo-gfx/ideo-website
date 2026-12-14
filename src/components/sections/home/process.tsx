@@ -59,7 +59,6 @@ export function HomeProcess() {
         if (el && s) {
           el.style.setProperty("--rot", `${s.rotate}deg`);
           el.style.setProperty("--offset", `${s.offset}px`);
-          el.style.setProperty("--reveal-index", String(i));
         }
       });
     };
@@ -140,9 +139,7 @@ export function HomeProcess() {
         <div className="process__sticky">
           <DotRingField />
           <div className="home-container">
-            <h2 className="process__title home-heading" data-reveal>
-              HOW WE WORK.
-            </h2>
+            <h2 className="process__title home-heading">HOW WE WORK.</h2>
             <ol className="process__cards">
               {processSteps.map((s, i) => (
                 <li
@@ -151,10 +148,7 @@ export function HomeProcess() {
                     cardRefs.current[i] = el;
                   }}
                   className="pcard"
-                  style={
-                    { "--rot": `${s.rotate}deg`, "--offset": `${s.offset}px`, "--reveal-index": i } as CSSProperties
-                  }
-                  data-reveal
+                  style={{ "--rot": `${s.rotate}deg`, "--offset": `${s.offset}px` } as CSSProperties}
                   tabIndex={0}
                 >
                   <span className="pcard__num">{i + 1}.</span>

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { SiteShell } from "@/components/layout/site-shell";
 import { CtaBanner } from "@/components/sections";
 import { AboutHero, AboutStudio, Achievements, ClientLogos, Journey, SelectedWork } from "@/components/sections/about";
-import { HomeTeam, RevealOnScroll } from "@/components/sections/home";
+import { HomeTeam } from "@/components/sections/home";
 import { siteConfig } from "@/config/site";
 import { aboutHero, aboutStudio, achievements, clientLogos, journey, selectedWork } from "@/content/about";
 import { ctaBanner } from "@/content/services";
@@ -34,7 +34,6 @@ export default function AboutPage() {
       <SelectedWork {...selectedWork} />
       {/* Same team + careers section as the home page */}
       <div className={`home-page ${barlowCondensed.variable}`}>
-        <RevealOnScroll />
         <HomeTeam />
       </div>
       <CtaBanner

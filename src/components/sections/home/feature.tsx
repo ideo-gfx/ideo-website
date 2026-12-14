@@ -6,10 +6,10 @@ export function HomeFeature() {
   return (
     <section data-theme="light" className="feature section-light">
       <div className="home-container feature__inner">
-        <h2 className="feature__title" data-reveal>
+        <h2 className="feature__title">
           ONE CREATIVE PARTNER. <span className="muted">A CLEARER DIGITAL EXPERIENCE.</span>
         </h2>
-        <div className="feature__media" data-reveal>
+        <div className="feature__media">
           <Image
             src={homeAssets.feature}
             alt="IDEO brand collateral celebrating 100 projects"
@@ -17,7 +17,7 @@ export function HomeFeature() {
             sizes="(max-width: 1504px) 100vw, 1440px"
           />
         </div>
-        <p className="feature__body" data-reveal>
+        <p className="feature__body">
           Great digital products bring strategy, design, and usability together. At IDEO Graphics, we work closely with
           you to understand your goals, your audience, and the challenges your product needs to solve. We turn those
           insights into clear, consistent, and engaging digital experiences.

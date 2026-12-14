@@ -19,7 +19,7 @@ function ProjectCard({ p, order }: { p: HomeProject; order: number }) {
     />
   );
   return (
-    <Link href="/work" className="project" style={{ "--w": p.w, order } as CSSProperties} data-reveal>
+    <Link href="/work" className="project" style={{ "--w": p.w, order } as CSSProperties}>
       <div
         className={`project__media ${p.inset ? "project__media--inset" : ""}`}
         style={{ aspectRatio: p.ratio, background: p.bg ?? "#262626" }}
@@ -44,7 +44,7 @@ export function HomeWorks() {
     <section id="work" data-theme="dark" className="works section-dark">
       <DotRingField />
       <div className="home-container works__inner">
-        <h2 className="works__title home-heading" data-reveal>
+        <h2 className="works__title home-heading">
           Selected Work.{" "}
           <span className="muted">
             Explore a selection of digital design work, product interfaces, and brand experiences shaped by different

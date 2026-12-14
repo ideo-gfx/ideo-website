@@ -1,6 +1,5 @@
 import { DotRingField } from "@/components/ui";
 import Image from "next/image";
-import type { CSSProperties } from "react";
 
 import { Button } from "@/components/ui";
 import { siteConfig } from "@/config/site";
@@ -11,7 +10,7 @@ export function HomeTeam() {
     <section id="team" data-theme="dark" className="team section-dark">
       <DotRingField />
       <div className="home-container">
-        <div className="team__head" data-reveal>
+        <div className="team__head">
           <h2 className="home-heading">
             YOU TALK TO THE PEOPLE
             <br />
@@ -24,7 +23,7 @@ export function HomeTeam() {
         </div>
         <div className="team__grid">
           {team.map((m, i) => (
-            <figure key={i} className="member" style={{ "--reveal-index": i } as CSSProperties} data-reveal>
+            <figure key={i} className="member">
               <div className="member__photo">
                 <Image
                   src={m.img}
@@ -41,7 +40,7 @@ export function HomeTeam() {
               </figcaption>
             </figure>
           ))}
-          <div className="careers" style={{ "--reveal-index": team.length } as CSSProperties} data-reveal>
+          <div className="careers">
             <p className="careers__eyebrow">/ / HIRING</p>
             <h3 className="careers__title">EXPLORE CAREERS</h3>
             <p className="careers__text">
