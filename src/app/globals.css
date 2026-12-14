@@ -296,6 +296,26 @@ header [data-fx="outline"] {
   inherits: true;
   initial-value: 0.5;
 }
+@property --glass-s1 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.28;
+}
+@property --glass-s2 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.1;
+}
+@property --glass-sat {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 2.2;
+}
+@property --glass-con {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1.1;
+}
 @property --glass-a2 {
   syntax: "<number>";
   inherits: true;
@@ -306,43 +326,57 @@ header [data-fx="outline"] {
 header[data-top="true"] {
   --glass-a1: 0;
   --glass-a2: 0;
+  --glass-s1: 0;
+  --glass-s2: 0;
+  --glass-sat: 1;
+  --glass-con: 1;
 }
 header[data-top="true"] .liquid-glass {
   color: #171717;
-  background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: none;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0),
+    inset 0 -1px 0 rgb(255 255 255 / 0),
+    inset 1px 0 0 rgb(255 255 255 / 0),
+    inset -1px 0 0 rgb(255 255 255 / 0),
+    inset 0 10px 22px -8px rgb(255 255 255 / 0),
+    inset 0 -12px 24px -10px rgb(0 0 0 / 0),
+    0 10px 32px rgb(0 0 0 / 0);
 }
 header[data-top="true"] .liquid-glass::before {
   opacity: 0;
 }
-
 header[data-top="true"] .liquid-glass :is(a, button):hover,
 header[data-top="true"] .liquid-glass :is(a, button):focus-visible {
   background-color: rgb(23 23 23 / 0.08);
 }
 header[data-top="true"] .logo-light {
-  display: none;
+  opacity: 0;
 }
 header[data-top="true"] .logo-dark {
-  display: block;
+  opacity: 1;
 }
 
 /* Navbar liquid glass: frosted blur, saturated backdrop, bright rim and soft sheen */
 .liquid-glass {
   transition:
     --glass-a1 var(--duration-slow, 400ms) ease,
-    --glass-a2 var(--duration-slow, 400ms) ease;
+    --glass-a2 var(--duration-slow, 400ms) ease,
+    --glass-s1 var(--duration-slow, 400ms) ease,
+    --glass-s2 var(--duration-slow, 400ms) ease,
+    --glass-sat var(--duration-slow, 400ms) ease,
+    --glass-con var(--duration-slow, 400ms) ease,
+    color var(--duration-slow, 400ms) ease,
+    box-shadow var(--duration-slow, 400ms) ease;
   position: relative;
   background:
-    radial-gradient(120% 140% at 12% -20%, rgb(255 255 255 / 0.28) 0%, rgb(255 255 255 / 0) 50%),
-    radial-gradient(90% 120% at 100% 120%, rgb(255 255 255 / 0.1) 0%, rgb(255 255 255 / 0) 55%),
+    radial-gradient(120% 140% at 12% -20%, rgb(255 255 255 / var(--glass-s1)) 0%, rgb(255 255 255 / 0) 50%),
+    radial-gradient(90% 120% at 100% 120%, rgb(255 255 255 / var(--glass-s2)) 0%, rgb(255 255 255 / 0) 55%),
     linear-gradient(180deg, rgb(0 0 0 / var(--glass-a1)), rgb(0 0 0 / var(--glass-a2)));
-  -webkit-backdrop-filter: blur(6px) saturate(2.2) brightness(1) contrast(1.1);
-  backdrop-filter: blur(6px) saturate(2.2) brightness(1) contrast(1.1);
+  -webkit-backdrop-filter: blur(6px) saturate(var(--glass-sat)) brightness(1) contrast(var(--glass-con));
+  backdrop-filter: blur(6px) saturate(var(--glass-sat)) brightness(1) contrast(var(--glass-con));
   /* Chromium: real refraction; other browsers ignore this line and keep the one above */
-  backdrop-filter: blur(4px) url(#liquid-glass-refract) saturate(2.2) brightness(1) contrast(1.1);
+  backdrop-filter: blur(4px) url(#liquid-glass-refract) saturate(var(--glass-sat)) brightness(1)
+    contrast(var(--glass-con));
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.38),
     inset 0 -1px 0 rgb(255 255 255 / 0.08),
@@ -353,6 +387,7 @@ header[data-top="true"] .logo-dark {
     0 10px 32px rgb(0 0 0 / 0.4);
 }
 .liquid-glass::before {
+  transition: opacity var(--duration-slow, 400ms) ease;
   content: "";
   position: absolute;
   inset: 0;
@@ -371,4 +406,9 @@ header[data-top="true"] .logo-dark {
     linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
+}
+
+.logo-light,
+.logo-dark {
+  transition: opacity var(--duration-slow, 400ms) ease;
 }
