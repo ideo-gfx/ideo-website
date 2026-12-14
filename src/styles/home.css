@@ -669,8 +669,10 @@
   /* =========================================================
    Showreel
    ========================================================= */
-  /* --reel-p (0 → 1) is driven by useScrollLockedExpand: the section grows to the
-     viewport height and the poster to full-bleed while page scrolling is held. */
+  /* --reel-p (0 → 1) is written by useReelExpand from the scroll position. The section is a
+     tall track and the stage inside it stays pinned (sticky) while the page scrolls natively,
+     so the poster grows to full-bleed without the page ever being held. The negative margin
+     keeps the small state where the old fixed-height section sat. */
   .showreel {
     --reel-p: 0;
     --reel-h0: clamp(560px, 50vw, 961px);
@@ -678,8 +680,23 @@
     --reel-w0: clamp(280px, 30vw, 576px);
     --reel-hf0: calc(var(--reel-w0) * 498 / 830);
     position: relative;
-    height: calc(var(--reel-h0) + (100svh - var(--reel-h0)) * var(--reel-p));
+    height: 200svh;
+    margin-block: calc((var(--reel-h0) - 100svh) / 2);
+  }
+  .showreel__stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
     overflow: hidden;
+  }
+  /* Reduced motion: no pinning, small reel at its old height */
+  .showreel[data-reel="static"] {
+    height: var(--reel-h0);
+    margin-block: 0;
+  }
+  .showreel[data-reel="static"] .showreel__stage {
+    position: relative;
+    height: 100%;
   }
   .showreel__text {
     position: absolute;
@@ -739,6 +756,7 @@
     color: #fff;
   }
   .showreel__hint {
+    opacity: calc(1 - var(--reel-p));
     position: absolute;
     left: 50%;
     bottom: 12%;
