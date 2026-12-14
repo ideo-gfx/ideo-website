@@ -55,7 +55,7 @@ export function HomeServices() {
     <section id="services" data-theme="dark" className="services section-dark">
       <DotRingField />
       <div className="home-container">
-        <h2 className="services__title home-heading" data-reveal>
+        <h2 className="services__title home-heading">
           What We Do.{" "}
           <span className="muted">
             From shaping an idea to improving an existing product, we help businesses create digital experiences that
@@ -63,7 +63,7 @@ export function HomeServices() {
           </span>
         </h2>
 
-        <div data-theme="light" className="svc-panel" data-reveal>
+        <div data-theme="light" className="svc-panel">
           <div className="svc-tabs" role="tablist" aria-label="Service categories">
             {categories.map((c, i) => (
               <button

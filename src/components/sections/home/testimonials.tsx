@@ -55,7 +55,7 @@ export function HomeTestimonials() {
     >
       <DotRingField />
       <div className="home-container">
-        <h2 className="testimonials__title home-heading" data-reveal>
+        <h2 className="testimonials__title home-heading">
           WHAT CLIENTS SAY. <span className="muted">IN THEIR OWN WORDS.</span>
         </h2>
       </div>

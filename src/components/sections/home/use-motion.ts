@@ -20,7 +20,10 @@ export function usePrefersReducedMotion() {
   );
 }
 
-/** Adds .is-visible to every [data-reveal] element inside the home page as it scrolls into view. */
+/**
+ * Adds .is-visible to every [data-reveal] element inside the home page as it scrolls into view.
+ * No element slides in any more; only the pricing cards use this, to start their meter bars filling.
+ */
 export function useRevealOnScroll() {
   useEffect(() => {
     const els = document.querySelectorAll(".home-page [data-reveal]");
