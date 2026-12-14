@@ -46,6 +46,9 @@ type NavbarProps = {
 export function Navbar({ items, mobileItems, contact }: NavbarProps) {
   // Lighter glass while the page rests at the very top.
   const [atTop, setAtTop] = useState(true);
+  const pathname = usePathname();
+  // The work pages open on a dark canvas, so they keep the dark glass.
+  const lightTop = !pathname.startsWith("/work");
   useEffect(() => {
     const update = () => setAtTop(window.scrollY < 24);
     update();
@@ -54,7 +57,7 @@ export function Navbar({ items, mobileItems, contact }: NavbarProps) {
   }, []);
 
   return (
-    <header className="fixed inset-x-0 top-nav z-40" data-top={atTop}>
+    <header className="fixed inset-x-0 top-nav z-40" data-top={atTop && lightTop}>
       <svg aria-hidden className="pointer-events-none absolute size-0">
         <filter id="liquid-glass-refract" x="0" y="0" width="100%" height="100%">
           <feTurbulence type="fractalNoise" baseFrequency="0.006 0.014" numOctaves="2" seed="7" result="n" />
