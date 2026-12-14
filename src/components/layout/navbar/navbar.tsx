@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 
 import {
   ArrowUpRightIcon,
@@ -60,7 +60,11 @@ export function Navbar({ items, mobileItems, contact }: NavbarProps) {
   }, []);
 
   return (
-    <header className="fixed inset-x-0 top-nav z-40" data-top={atTop && lightTop && !desktopOpen && !mobileOpen}>
+    <header
+      className="fixed inset-x-0 top-nav z-40"
+      data-top={atTop && lightTop && !desktopOpen && !mobileOpen}
+      data-menu={desktopOpen || mobileOpen}
+    >
       <svg aria-hidden className="pointer-events-none absolute size-0">
         <filter id="liquid-glass-refract" x="0" y="0" width="100%" height="100%">
           <feTurbulence type="fractalNoise" baseFrequency="0.006 0.014" numOctaves="2" seed="7" result="n" />
@@ -90,7 +94,7 @@ function DesktopNav({
   onOpenChange: (open: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
-  useEffect(() => onOpenChange(open), [open, onOpenChange]);
+  useLayoutEffect(() => onOpenChange(open), [open, onOpenChange]);
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -219,7 +223,7 @@ function MobileNav({
   onOpenChange: (open: boolean) => void;
 }) {
   const [view, setView] = useState<"closed" | "menu" | string>("closed");
-  useEffect(() => onOpenChange(view !== "closed"), [view, onOpenChange]);
+  useLayoutEffect(() => onOpenChange(view !== "closed"), [view, onOpenChange]);
   const panelId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);

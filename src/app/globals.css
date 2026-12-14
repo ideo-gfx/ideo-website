@@ -323,6 +323,9 @@ header [data-fx="outline"] {
 }
 
 /* Resting position (page scrollY near 0): light frosted glass with dark elements, no black tint */
+header[data-menu="true"] {
+  --glass-dur: 120ms;
+}
 header[data-top="true"] {
   --glass-a1: 0;
   --glass-a2: 0;
@@ -359,14 +362,14 @@ header[data-top="true"] .logo-dark {
 /* Navbar liquid glass: frosted blur, saturated backdrop, bright rim and soft sheen */
 .liquid-glass {
   transition:
-    --glass-a1 var(--duration-slow, 400ms) ease,
-    --glass-a2 var(--duration-slow, 400ms) ease,
-    --glass-s1 var(--duration-slow, 400ms) ease,
-    --glass-s2 var(--duration-slow, 400ms) ease,
-    --glass-sat var(--duration-slow, 400ms) ease,
-    --glass-con var(--duration-slow, 400ms) ease,
-    color var(--duration-slow, 400ms) ease,
-    box-shadow var(--duration-slow, 400ms) ease;
+    --glass-a1 var(--glass-dur, 400ms) ease,
+    --glass-a2 var(--glass-dur, 400ms) ease,
+    --glass-s1 var(--glass-dur, 400ms) ease,
+    --glass-s2 var(--glass-dur, 400ms) ease,
+    --glass-sat var(--glass-dur, 400ms) ease,
+    --glass-con var(--glass-dur, 400ms) ease,
+    color var(--glass-dur, 400ms) ease,
+    box-shadow var(--glass-dur, 400ms) ease;
   position: relative;
   background:
     radial-gradient(120% 140% at 12% -20%, rgb(255 255 255 / var(--glass-s1)) 0%, rgb(255 255 255 / 0) 50%),
@@ -387,7 +390,7 @@ header[data-top="true"] .logo-dark {
     0 10px 32px rgb(0 0 0 / 0.4);
 }
 .liquid-glass::before {
-  transition: opacity var(--duration-slow, 400ms) ease;
+  transition: opacity var(--glass-dur, 400ms) ease;
   content: "";
   position: absolute;
   inset: 0;
@@ -410,5 +413,5 @@ header[data-top="true"] .logo-dark {
 
 .logo-light,
 .logo-dark {
-  transition: opacity var(--duration-slow, 400ms) ease;
+  transition: opacity var(--glass-dur, 400ms) ease;
 }
