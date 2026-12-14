@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 /**
- * 3D dot blob: a shell of dots shaped by noise, drawn on a 2D canvas with a
+ * 3D dot blob: a shell of dots shaped into three even lobes, drawn on a 2D canvas with a
  * perspective projection (no WebGL, no extra dependency). Blue at the top,
  * purple towards the bottom, back-facing dots fainter.
  * It stays perfectly still until the mouse is over it. Then the dots near the
@@ -18,15 +18,6 @@ const PURPLE: [number, number, number] = [166, 108, 255];
 const NAVY: [number, number, number] = [58, 64, 110];
 
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
-
-/* cheap smooth 3D noise (sum of sines), roughly -1..1 */
-function noise(x: number, y: number, z: number, t: number) {
-  return (
-    Math.sin(x * 1.7 + t * 0.9 + Math.sin(y * 1.3 - t * 0.6)) * 0.45 +
-    Math.sin(y * 2.1 - t * 0.7 + Math.sin(z * 1.1 + t * 0.5)) * 0.35 +
-    Math.sin(z * 2.6 + x * 0.8 + t * 0.55) * 0.2
-  );
-}
 
 const mix = (a: number[], b: number[], k: number) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
 
@@ -52,9 +43,10 @@ export function DotBlob({ className }: { className?: string }) {
       const a = i * GOLDEN;
       const x = Math.cos(a) * r;
       const z = Math.sin(a) * r;
-      const rad = 1 + noise(x * 2.1, y * 2.1, z * 2.1, 3.2) * 0.5;
+      /* balanced shape: three even lobes around the middle, centred, slightly squashed top to bottom */
+      const rad = 1 + 0.2 * Math.cos(3 * a) * (1 - y * y) + 0.08 * Math.cos(Math.PI * 2 * y);
       bx[i] = x * rad;
-      by[i] = y * rad;
+      by[i] = y * rad * 0.92;
       bz[i] = z * rad;
     }
     /* per-dot push offset and velocity, in view space */
@@ -97,7 +89,7 @@ export function DotBlob({ className }: { className?: string }) {
       canvas.height = h * dpr;
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
-      scale = Math.min(w, h) * 0.3;
+      scale = Math.min(w, h) * 0.36;
     };
 
     const frame = () => {
