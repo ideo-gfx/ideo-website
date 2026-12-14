@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 
 import { ArrowUpRightIcon } from "@/components/icons";
+import { DotBlob } from "@/components/ui/dot-blob";
 import { siteConfig } from "@/config/site";
 import { footerPages, footerSocial, legalLinks } from "@/content/navigation";
 import { cn } from "@/lib/cn";
@@ -88,14 +88,9 @@ export function Footer() {
           </div>
         </div>
 
-        <Image
-          src="/images/shared/footer-graphic.png"
-          alt=""
-          width={521}
-          height={378}
-          sizes="521px"
-          className="hidden shrink-0 animate-footer-wobble rounded-xl lg:block lg:w-[min(32.5625rem,36%)]"
-        />
+        <div className="hidden aspect-[521/378] shrink-0 lg:block lg:w-[min(32.5625rem,36%)]">
+          <DotBlob className="block size-full" />
+        </div>
       </div>
     </footer>
   );
