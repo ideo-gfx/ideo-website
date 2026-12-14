@@ -144,6 +144,8 @@ const UP_KEYS = new Set(["ArrowUp", "PageUp", "Home"]);
 const REEL_SCROLL_RANGE = 1000;
 /** Smoothing time constant (ms): how softly the zoom follows the scroll. */
 const REEL_SMOOTHING_MS = 110;
+/** Ease is cut short once the zoom is this close (0-1) to where it is going. */
+const SNAP_DISTANCE = 0.012;
 
 /**
  * Scroll-scrubbed expand for a section (show reel).
@@ -180,25 +182,29 @@ export function useScrollLockedExpand(ref: RefObject<HTMLElement | null>, frameR
       return f.top + f.height / 2 - window.innerHeight / 2;
     };
 
+    /** The zoom has reached an end: hand the page back to normal scrolling. */
+    const settle = () => {
+      if (target >= 1) {
+        mode = "full";
+        jump(topY);
+      } else if (target <= 0) {
+        mode = "small";
+        jump(startY);
+      }
+      lastY = window.scrollY;
+    };
+
     const tick = (now: number) => {
       frame = 0;
       const dt = Math.min(64, now - (last || now));
       last = now;
       shown += (target - shown) * (1 - Math.exp(-dt / REEL_SMOOTHING_MS));
-      if (Math.abs(target - shown) < 0.0005) shown = target;
+      // Snap the last sliver of the ease so the end does not drag on.
+      if (Math.abs(target - shown) < SNAP_DISTANCE) shown = target;
       if (mode === "scrub") jump(pathY(shown));
       setProgress(shown);
 
-      if (mode === "scrub" && shown === target) {
-        if (target >= 1) {
-          mode = "full";
-          jump(topY);
-        } else if (target <= 0) {
-          mode = "small";
-          jump(startY);
-        }
-        lastY = window.scrollY;
-      }
+      if (mode === "scrub" && shown === target) settle();
       if (mode === "scrub" || shown !== target) frame = requestAnimationFrame(tick);
       else last = 0;
     };
@@ -230,6 +236,14 @@ export function useScrollLockedExpand(ref: RefObject<HTMLElement | null>, frameR
     const step = (dy: number) => {
       if (dy === 0) return false;
       if (mode === "scrub") {
+        // Already aiming at the end and the user keeps going: release now instead
+        // of making them wait for the ease to finish.
+        if ((dy > 0 && target >= 1) || (dy < 0 && target <= 0)) {
+          shown = target;
+          setProgress(shown);
+          settle();
+          return false;
+        }
         scrub(dy);
         return true;
       }
