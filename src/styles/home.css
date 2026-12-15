@@ -866,12 +866,6 @@
     object-fit: cover;
     transition: transform 700ms var(--home-ease-out);
   }
-  .project__inset {
-    position: absolute;
-    inset: 9.8% 6.2%;
-    border-radius: 25px;
-    overflow: hidden;
-  }
   .project:hover .project__media img,
   .project:focus-visible .project__media img {
     transform: scale(1.05);
