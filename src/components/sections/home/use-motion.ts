@@ -99,6 +99,7 @@ export function useFollowCursor(
     let y = 0;
     let frame = 0;
     let active = false;
+    let lastScroll = 0;
 
     const render = () => {
       frame = 0;
@@ -114,7 +115,18 @@ export function useFollowCursor(
     };
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
-      const over = (e.target as Element | null)?.closest(selector);
+      // The browser fires pointermove again after the page scrolls under a still
+      // mouse (same coordinates): that is not a real move, so it must not bring
+      // the cursor back while content is passing under it.
+      const moved = e.clientX !== tx || e.clientY !== ty;
+      if (!moved && performance.now() - lastScroll < 400) return;
+      const hit = (e.target as Element | null)?.closest(selector);
+      // Only count it as "over" when the pointer is really inside that element's box.
+      const box = hit?.getBoundingClientRect();
+      const over =
+        hit && box && e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom
+          ? hit
+          : null;
       tx = e.clientX;
       ty = e.clientY;
       if (over && !active) {
@@ -126,7 +138,10 @@ export function useFollowCursor(
       if (!frame) frame = requestAnimationFrame(render);
     };
     const onLeave = () => setActive(false);
-    const onScroll = () => setActive(false);
+    const onScroll = () => {
+      lastScroll = performance.now();
+      setActive(false);
+    };
 
     root.addEventListener("pointermove", onMove);
     root.addEventListener("pointerleave", onLeave);
