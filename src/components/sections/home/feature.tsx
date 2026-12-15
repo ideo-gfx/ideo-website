@@ -1,6 +1,4 @@
-import Image from "next/image";
-
-import { homeAssets } from "@/content/home";
+import { FeatureVideo } from "./feature-video";
 
 export function HomeFeature() {
   return (
@@ -10,12 +8,7 @@ export function HomeFeature() {
           ONE CREATIVE PARTNER. <span className="muted">A CLEARER DIGITAL EXPERIENCE.</span>
         </h2>
         <div className="feature__media">
-          <Image
-            src={homeAssets.feature}
-            alt="IDEO brand collateral celebrating 100 projects"
-            fill
-            sizes="(max-width: 1504px) 100vw, 1440px"
-          />
+          <FeatureVideo src="/video/ideo-showreel-wide.mp4" poster="/video/ideo-showreel-wide-poster.jpg" />
         </div>
         <p className="feature__body">
           Great digital products bring strategy, design, and usability together. At IDEO Graphics, we work closely with
