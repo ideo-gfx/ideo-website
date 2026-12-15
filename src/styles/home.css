@@ -629,13 +629,10 @@
   }
   /* On desktop, cap the height so the title and the whole video fit in one
      screen (navbar + title + gaps are subtracted from the viewport height);
-     the 16:9 ratio keeps the video uncropped and centred. */
+     the video fills the full width and is cropped top and bottom. */
   @media (min-width: 1024px) {
     .feature__media {
       height: max(280px, calc(100svh - 192px - 9.4vw));
-      width: auto;
-      max-width: 100%;
-      align-self: center;
     }
   }
   .feature__media video {
