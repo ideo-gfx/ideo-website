@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import { ArrowUpRightIcon } from "@/components/icons";
 import { DotBlob } from "@/components/ui/dot-blob";
 import { siteConfig } from "@/config/site";
 import { footerPages, footerSocial, legalLinks } from "@/content/navigation";
@@ -25,7 +24,7 @@ export function Footer() {
                 {footerPages.map((link) => (
                   <li key={link.href}>
                     <Link href={link.href} className="group relative inline-flex items-center">
-                      <HoverLabel arrow>{link.label}</HoverLabel>
+                      <HoverLabel>{link.label}</HoverLabel>
                     </Link>
                   </li>
                 ))}
@@ -40,10 +39,12 @@ export function Footer() {
                         rel="noopener noreferrer"
                         className="group relative inline-flex items-center"
                       >
-                        <HoverLabel arrow>{link.label}</HoverLabel>
+                        <HoverLabel>{link.label}</HoverLabel>
                       </a>
                     ) : (
-                      link.label
+                      <span className="group relative inline-flex cursor-default items-center">
+                        <HoverLabel>{link.label}</HoverLabel>
+                      </span>
                     )}
                   </li>
                 ))}
@@ -61,13 +62,13 @@ export function Footer() {
                   href={`tel:${contact.phone.replace(/\s/g, "")}`}
                   className="group relative inline-flex items-center self-start text-lg font-medium"
                 >
-                  <HoverLabel arrow>{contact.phone}</HoverLabel>
+                  <HoverLabel>{contact.phone}</HoverLabel>
                 </a>
                 <a
                   href={`mailto:${contact.email}`}
                   className="group relative inline-flex items-center self-start text-xl font-medium"
                 >
-                  <HoverLabel arrow>{contact.email}</HoverLabel>
+                  <HoverLabel>{contact.email}</HoverLabel>
                 </a>
               </address>
             </div>
@@ -113,28 +114,11 @@ function FooterColumn({
   );
 }
 
-/*
- * Hover / keyboard focus matches the service rows: the label turns bold and,
- * on the larger links, an arrow fades in and turns to point right
- * (requested 2026-12-02, not in Figma). A hidden bold copy of the label
- * reserves the bold width so neighbouring text does not shift.
- */
-function HoverLabel({ children, arrow = false }: { children: string; arrow?: boolean }) {
+/* Hover / keyboard focus only changes the label colour to brand pink. */
+function HoverLabel({ children }: { children: string }) {
   return (
-    <>
-      <span
-        data-label={children}
-        className="inline-flex flex-col group-hover:font-bold group-focus-visible:font-bold after:invisible after:h-0 after:overflow-hidden after:font-bold after:content-[attr(data-label)]"
-      >
-        {children}
-      </span>
-      {arrow && (
-        <ArrowUpRightIcon
-          size={20}
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 left-full -mt-2.5 ml-2 -translate-x-1 opacity-0 transition-[opacity,translate,rotate] duration-(--duration-slow) ease-standard group-hover:translate-x-0 group-hover:rotate-45 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:rotate-45 group-focus-visible:opacity-100"
-        />
-      )}
-    </>
+    <span className="transition-colors duration-(--duration-slow) ease-standard group-hover:text-pink-500 group-focus-visible:text-pink-500">
+      {children}
+    </span>
   );
 }
