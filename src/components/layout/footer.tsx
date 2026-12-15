@@ -124,7 +124,7 @@ function HoverLabel({ children, arrow = false }: { children: string; arrow?: boo
     <>
       <span
         data-label={children}
-        className="inline-flex flex-col group-hover:font-bold group-focus-visible:font-bold after:invisible after:h-0 after:overflow-hidden after:font-bold after:content-[attr(data-label)]"
+        className="inline-flex flex-col transition-colors duration-(--duration-slow) ease-standard group-hover:font-bold group-hover:text-pink-500 group-focus-visible:font-bold group-focus-visible:text-pink-500 after:invisible after:h-0 after:overflow-hidden after:font-bold after:content-[attr(data-label)]"
       >
         {children}
       </span>
@@ -132,7 +132,7 @@ function HoverLabel({ children, arrow = false }: { children: string; arrow?: boo
         <ArrowUpRightIcon
           size={20}
           aria-hidden
-          className="pointer-events-none absolute top-1/2 left-full -mt-2.5 ml-2 -translate-x-1 opacity-0 transition-[opacity,translate,rotate] duration-(--duration-slow) ease-standard group-hover:translate-x-0 group-hover:rotate-45 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:rotate-45 group-focus-visible:opacity-100"
+          className="pointer-events-none absolute top-1/2 left-full -mt-2.5 ml-2 -translate-x-1 opacity-0 transition-[opacity,translate,rotate] duration-(--duration-slow) ease-standard group-hover:translate-x-0 group-hover:rotate-45 group-hover:text-pink-500 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:rotate-45 group-focus-visible:text-pink-500 group-focus-visible:opacity-100"
         />
       )}
     </>
