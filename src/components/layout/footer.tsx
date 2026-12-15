@@ -114,17 +114,10 @@ function FooterColumn({
   );
 }
 
-/*
- * Hover / keyboard focus matches the service rows: the label turns bold and
- * brand pink (requested 2026-12-02 / 2026-12-15, not in Figma). A hidden bold copy of the label
- * reserves the bold width so neighbouring text does not shift.
- */
+/* Hover / keyboard focus only changes the label colour to brand pink. */
 function HoverLabel({ children }: { children: string }) {
   return (
-    <span
-      data-label={children}
-      className="inline-flex flex-col transition-colors duration-(--duration-slow) ease-standard group-hover:font-bold group-hover:text-pink-500 group-focus-visible:font-bold group-focus-visible:text-pink-500 after:invisible after:h-0 after:overflow-hidden after:font-bold after:content-[attr(data-label)]"
-    >
+    <span className="transition-colors duration-(--duration-slow) ease-standard group-hover:text-pink-500 group-focus-visible:text-pink-500">
       {children}
     </span>
   );
