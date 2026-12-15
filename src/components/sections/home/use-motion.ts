@@ -133,6 +133,7 @@ export function useFollowCursor(
         // Appear at the pointer, not slide in from the last position.
         x = tx;
         y = ty;
+        el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
       }
       setActive(Boolean(over));
       if (!frame) frame = requestAnimationFrame(render);

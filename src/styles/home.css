@@ -922,14 +922,9 @@
       white-space: nowrap;
       pointer-events: none;
       opacity: 0;
-      scale: 0.6;
-      transition:
-        opacity 200ms var(--home-ease-out),
-        scale 300ms var(--home-ease-out);
     }
     .work-cursor.is-active {
       opacity: 1;
-      scale: 1;
     }
     .work-cursor__arrow {
       color: var(--home-pink-500);
