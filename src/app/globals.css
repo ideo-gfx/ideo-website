@@ -261,6 +261,11 @@ header [data-fx] {
   --fx-fill: var(--ideo-neutral-50);
   --fx-text: var(--ideo-neutral-900);
 }
+/* Navbar resting state (light page, no glass): hover fill is black with light text */
+header[data-top="true"] [data-fx="primary"] {
+  --fx-fill: var(--ideo-neutral-900);
+  --fx-text: var(--ideo-neutral-50);
+}
 header [data-fx="outline"] {
   --fx-fill: var(--ui-action);
   --fx-text: var(--ui-on-action);
