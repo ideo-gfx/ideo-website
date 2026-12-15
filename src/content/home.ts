@@ -5,6 +5,8 @@
  * there, and need real content.
  */
 
+import { getProject } from "@/content/projects";
+
 const img = (file: string) => `/images/home/${file}`;
 
 export type ClientLogo = { name: string; src?: string; inset?: string; gpay?: boolean };
@@ -154,6 +156,8 @@ export const homeServiceCategories: HomeServiceCategory[] = [
 ];
 
 export type HomeProject = {
+  /** Case study this card opens (`/work/[slug]`); title and tags come from that case. */
+  slug: string;
   title: string;
   tags: string;
   img: string;
@@ -163,76 +167,54 @@ export type HomeProject = {
   col: "left" | "right";
   bg?: string;
   fit?: "contain";
-  inset?: boolean;
+  /** CSS object-position for the image crop. */
+  position?: string;
 };
 
 /** Label of the cursor that follows the pointer over a Selected Work card (user, 2026-12-09: "View"). */
 export const workCursorLabel = "View";
 
+/**
+ * Selected Work cards: the six case studies that exist (user, 2026-12-15),
+ * placed in the same staggered two-column layout as before. Title and tags are
+ * read from the case itself so they never drift from the case study page.
+ */
+const homeCase = (
+  slug: string,
+  layout: Pick<HomeProject, "img" | "w" | "ratio" | "col" | "bg" | "fit" | "position">,
+): HomeProject => {
+  const project = getProject(slug);
+  if (!project) throw new Error(`Home work card: unknown case study "${slug}"`);
+  return {
+    slug,
+    title: project.title.replace("\n", " "),
+    tags: project.services
+      .slice(0, 2)
+      .map((service) => service.toUpperCase())
+      .join(" · "),
+    ...layout,
+  };
+};
+
 export const homeProjects: HomeProject[] = [
-  {
-    title: "SMITH & CRAFT",
-    tags: "WEB DESIGN · UI/UX · INTERIORS",
-    img: img("work-smithcraft.png"),
-    w: 832,
-    ratio: "832 / 576",
-    col: "left",
-  },
-  {
-    title: "TRIPFINITY",
-    tags: "WEB DESIGN · UI/UX · TRIP BOOKING",
-    img: img("work-tripfinity.png"),
-    w: 491,
-    ratio: "491 / 508",
-    col: "right",
-    bg: "#f5f5f5",
-    fit: "contain",
-  },
-  {
-    title: "DEFAB",
-    tags: "WEB DESIGN · UI/UX · ECOMMERCE",
-    img: img("work-defab.png"),
+  homeCase("smith-and-craft", { img: img("work-smithcraft.png"), w: 832, ratio: "832 / 576", col: "left" }),
+  homeCase("telangana", { img: img("work-tgsco.png"), w: 491, ratio: "491 / 508", col: "right" }),
+  homeCase("fitness", {
+    img: "/images/work/fitness/campaign-1.jpg",
     w: 491,
     ratio: "491 / 508",
     col: "left",
-    bg: "#f5f5f5",
-  },
-  {
-    title: "TGSCO",
-    tags: "WEB DESIGN · UI/UX · ECOMMERCE",
-    img: img("work-tgsco.png"),
-    w: 650,
-    ratio: "650 / 508",
-    col: "right",
-  },
-  {
-    title: "GOLDEN CREST",
-    tags: "WEB DESIGN · UI/UX · HOTEL BOOKING",
-    img: img("work-goldencrest.png"),
-    w: 650,
-    ratio: "650 / 508",
-    col: "left",
-    bg: "#dabe83",
-    inset: true,
-  },
-  {
-    title: "WEARTUAL REALITY",
-    tags: "WEB DESIGN · UI/UX · INTERACTIVE KIOSK",
+    position: "50% 40%",
+  }),
+  homeCase("casatale", { img: img("work-casatale.png"), w: 837, ratio: "837 / 440", col: "right", bg: "#dabe83" }),
+  homeCase("quotato", { img: "/images/work/quotato/identity.jpg", w: 560, ratio: "560 / 400", col: "left" }),
+  homeCase("weartual-reality", {
     img: img("work-weartual.png"),
     w: 400,
     ratio: "400 / 440",
     col: "right",
     bg: "#262626",
-  },
-  {
-    title: "CASATALE",
-    tags: "WEB DESIGN · UI/UX · CMS PLATFORM",
-    img: img("work-casatale.png"),
-    w: 837,
-    ratio: "837 / 440",
-    col: "left",
-    bg: "#dabe83",
-  },
+  }),
 ];
 
 export type Testimonial = { id: number; review: string; name: string; initial: string; date: string };

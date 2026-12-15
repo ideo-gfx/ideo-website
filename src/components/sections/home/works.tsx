@@ -7,7 +7,7 @@ import { homeProjects, workCursorLabel, type HomeProject } from "@/content/home"
 
 import { WorkCursorArea } from "./work-cursor";
 
-/* Case studies for these projects are not built yet, so every card opens the Work listing. */
+/* Each card opens its case study page. */
 function ProjectCard({ p, order }: { p: HomeProject; order: number }) {
   const image = (
     <Image
@@ -15,16 +15,13 @@ function ProjectCard({ p, order }: { p: HomeProject; order: number }) {
       alt=""
       fill
       sizes={`(max-width: 760px) 100vw, ${Math.round((p.w / 1438) * 100)}vw`}
-      style={p.fit ? { objectFit: p.fit } : undefined}
+      style={{ ...(p.fit ? { objectFit: p.fit } : {}), ...(p.position ? { objectPosition: p.position } : {}) }}
     />
   );
   return (
-    <Link href="/work" className="project" style={{ "--w": p.w, order } as CSSProperties}>
-      <div
-        className={`project__media ${p.inset ? "project__media--inset" : ""}`}
-        style={{ aspectRatio: p.ratio, background: p.bg ?? "#262626" }}
-      >
-        {p.inset ? <span className="project__inset">{image}</span> : image}
+    <Link href={`/work/${p.slug}`} className="project" style={{ "--w": p.w, order } as CSSProperties}>
+      <div className="project__media" style={{ aspectRatio: p.ratio, background: p.bg ?? "#262626" }}>
+        {image}
         <span className="project__cta" aria-hidden="true">
           {workCursorLabel} ↗
         </span>
@@ -55,12 +52,12 @@ export function HomeWorks() {
           <div className="works__grid">
             <div className="works__col works__col--left">
               {left.map((p) => (
-                <ProjectCard key={p.title} p={p} order={homeProjects.indexOf(p)} />
+                <ProjectCard key={p.slug} p={p} order={homeProjects.indexOf(p)} />
               ))}
             </div>
             <div className="works__col works__col--right">
               {right.map((p) => (
-                <ProjectCard key={p.title} p={p} order={homeProjects.indexOf(p)} />
+                <ProjectCard key={p.slug} p={p} order={homeProjects.indexOf(p)} />
               ))}
             </div>
           </div>
