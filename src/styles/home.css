@@ -623,13 +623,15 @@
   }
   .feature__media {
     position: relative;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 2400 / 1000;
     border-radius: var(--home-r-3xl);
     overflow: hidden;
+    background: var(--home-surface-light);
   }
   /* On desktop, cap the height so the title and the whole video fit in one
-     screen (navbar + title + gaps are subtracted from the viewport height);
-     the video fills the full width and is cropped top and bottom. */
+     screen (navbar + title + gaps are subtracted from the viewport height).
+     The video's own background matches the section, so when the box is not
+     exactly 12:5 the mockups stay fully visible and the edges blend in. */
   @media (min-width: 1024px) {
     .feature__media {
       height: max(280px, calc(100svh - 192px - 9.4vw));
@@ -639,7 +641,7 @@
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
   }
   .feature__body {
     max-width: 990px;

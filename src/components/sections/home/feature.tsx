@@ -8,7 +8,7 @@ export function HomeFeature() {
           ONE CREATIVE PARTNER. <span className="muted">A CLEARER DIGITAL EXPERIENCE.</span>
         </h2>
         <div className="feature__media">
-          <FeatureVideo src="/video/ideo-showreel-v3.mp4" poster="/video/ideo-showreel-v3-poster.jpg" />
+          <FeatureVideo src="/video/ideo-showreel-wide.mp4" poster="/video/ideo-showreel-wide-poster.jpg" />
         </div>
         <p className="feature__body">
           Great digital products bring strategy, design, and usability together. At IDEO Graphics, we work closely with
