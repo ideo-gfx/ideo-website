@@ -651,7 +651,7 @@
     --reel-p: 0;
     --reel-h0: clamp(560px, 50vw, 961px);
     /* Small frame ~30% of the viewport width (reference: squared-media.nl reel). */
-    --reel-w0: clamp(280px, 30vw, 576px);
+    --reel-w0: clamp(280px, 60vw, 1152px);
     --reel-hf0: calc(var(--reel-w0) * 498 / 830);
     position: relative;
     height: 200svh;
@@ -686,7 +686,7 @@
     overflow: hidden;
     pointer-events: none;
   }
-  .showreel__poster {
+  .showreel__frame {
     position: absolute;
     left: 50%;
     top: calc((50% - var(--reel-hf0) / 2) * (1 - var(--reel-p)));
@@ -696,10 +696,34 @@
     border-radius: calc(var(--home-r-lg) * (1 - var(--reel-p)));
     overflow: hidden;
   }
-  .showreel__poster img {
+  .showreel__poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .showreel__poster video {
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+  .showreel__sound {
+    position: absolute;
+    right: 24px;
+    bottom: 24px;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(23, 23, 23, 0.75);
+    color: #fff;
+    transition: background-color var(--home-dur);
+  }
+  .showreel__sound:hover,
+  .showreel__sound:focus-visible {
+    background: var(--home-pink-500);
   }
   .showreel__play {
     position: absolute;
@@ -714,15 +738,26 @@
     background: rgba(255, 255, 255, 0.9);
     color: var(--home-text-primary);
     transform: scale(0.85);
-    opacity: 0.9;
+    opacity: 0;
     transition:
+      opacity var(--home-dur),
       transform var(--home-dur) var(--home-ease-out),
       background-color var(--home-dur),
       color var(--home-dur);
   }
   /* On hover the pink circle grows from the pointer inside the play button (data-fx, see globals.css) */
+  .showreel__frame:hover .showreel__play,
+  .showreel__frame:focus-within .showreel__play {
+    opacity: 1;
+  }
   .showreel__poster:hover .showreel__play {
     transform: scale(1);
+  }
+  /* No hover on touch screens: keep the controls visible there. */
+  @media (hover: none) {
+    .showreel__play {
+      opacity: 1;
+    }
   }
   .showreel__poster:focus-visible .showreel__play {
     transform: scale(1);
@@ -754,6 +789,7 @@
 
   .reel-dialog {
     width: min(1100px, 92vw);
+    margin: auto;
     padding: 0;
     border: 0;
     border-radius: var(--home-r-2xl);
@@ -764,9 +800,6 @@
   .reel-dialog::backdrop {
     background: rgba(0, 0, 0, 0.75);
     backdrop-filter: blur(4px);
-  }
-  .reel-dialog[open] {
-    animation: home-dialog-in 320ms var(--home-ease-out);
   }
 
   .reel-dialog video,
