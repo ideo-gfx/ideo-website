@@ -76,34 +76,32 @@ export function HomeShowreel() {
     };
   }, [open]);
 
-  // The framed reel autoplays while on screen (poster only for reduced motion) and pauses while
-  // the dialog is playing it. Browsers only allow sound after the visitor has interacted with the
-  // page, so it starts muted and switches sound on at the first click or key press (or straight
-  // away if they already did); the speaker button toggles it.
-  const [muted, setMuted] = useState(true);
-  const touched = useRef(false);
-  useEffect(() => {
-    if (navigator.userActivation?.hasBeenActive) queueMicrotask(() => setMuted(false));
-    const unlock = () => {
-      if (!touched.current) setMuted(false);
-    };
-    window.addEventListener("pointerdown", unlock, { once: true });
-    window.addEventListener("keydown", unlock, { once: true });
-    return () => {
-      window.removeEventListener("pointerdown", unlock);
-      window.removeEventListener("keydown", unlock);
-    };
-  }, []);
+  // The framed reel autoplays with sound while on screen (poster only for reduced motion) and
+  // pauses while the dialog is playing it. If the browser blocks audio before any interaction it
+  // falls back to silent playback and turns sound on at the first click or key press. The speaker
+  // button toggles it and remembers the visitor's choice.
+  const [muted, setMuted] = useState(false);
+  const wantSound = useRef(true);
+  const toggleSound = () => {
+    const video = loopRef.current;
+    if (!video) return;
+    video.muted = !video.muted;
+    wantSound.current = !video.muted;
+  };
 
   useEffect(() => {
     const video = loopRef.current;
     if (!video) return undefined;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    video.muted = muted;
+    const sync = () => setMuted(video.muted);
+    const unlock = (e: Event) => {
+      if ((e.target as Element | null)?.closest?.(".showreel__sound")) return;
+      if (wantSound.current && video.muted) video.muted = false;
+    };
     const play = () => {
-      video.muted = muted;
+      video.muted = !wantSound.current;
       void video.play().catch(() => {
-        // Sound blocked: fall back to silent autoplay.
+        // Sound blocked: fall back to silent autoplay until the visitor interacts.
         video.muted = true;
         void video.play().catch(() => {});
       });
@@ -116,8 +114,16 @@ export function HomeShowreel() {
       { threshold: 0.2 },
     );
     observer.observe(video);
-    return () => observer.disconnect();
-  }, [open, muted]);
+    video.addEventListener("volumechange", sync);
+    window.addEventListener("pointerdown", unlock);
+    window.addEventListener("keydown", unlock);
+    return () => {
+      observer.disconnect();
+      video.removeEventListener("volumechange", sync);
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+  }, [open]);
 
   return (
     <section ref={sectionRef} data-theme="light" className="showreel section-light" aria-label="Show reel">
@@ -171,10 +177,7 @@ export function HomeShowreel() {
           className="showreel__sound"
           aria-pressed={!muted}
           aria-label={muted ? "Turn reel sound on" : "Turn reel sound off"}
-          onClick={() => {
-            touched.current = true;
-            setMuted((m) => !m);
-          }}
+          onClick={toggleSound}
         >
           <svg
             width="22"
