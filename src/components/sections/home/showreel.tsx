@@ -131,64 +131,66 @@ export function HomeShowreel() {
           </div>
         </div>
 
-        <button
-          ref={posterRef}
-          type="button"
-          className="showreel__poster"
-          onClick={() => {
-            setMounted(true);
-            setOpen(true);
-          }}
-          aria-haspopup="dialog"
-        >
-          <video
-            ref={loopRef}
-            src={REEL_SRC}
-            poster={REEL_POSTER}
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            aria-hidden="true"
-          />
-          <span
-            className="showreel__play"
-            aria-hidden="true"
-            data-fx="play"
-            style={{ "--fx-fill": "var(--home-pink-500)", "--fx-text": "#fff" } as CSSProperties}
+        <div className="showreel__frame">
+          <button
+            ref={posterRef}
+            type="button"
+            className="showreel__poster"
+            onClick={() => {
+              setMounted(true);
+              setOpen(true);
+            }}
+            aria-haspopup="dialog"
           >
-            <svg width="28" height="28" viewBox="0 0 24 24">
-              <path d="M8 5v14l11-7z" fill="currentColor" />
-            </svg>
-          </span>
-          <span className="sr-only">Play show reel</span>
-        </button>
+            <video
+              ref={loopRef}
+              src={REEL_SRC}
+              poster={REEL_POSTER}
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-hidden="true"
+            />
+            <span
+              className="showreel__play"
+              aria-hidden="true"
+              data-fx="play"
+              style={{ "--fx-fill": "var(--home-pink-500)", "--fx-text": "#fff" } as CSSProperties}
+            >
+              <svg width="28" height="28" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" fill="currentColor" />
+              </svg>
+            </span>
+            <span className="sr-only">Play show reel</span>
+          </button>
 
-        <button
-          type="button"
-          className="showreel__sound"
-          aria-pressed={!muted}
-          aria-label={muted ? "Turn reel sound on" : "Turn reel sound off"}
-          onClick={() => {
-            touched.current = true;
-            setMuted((m) => !m);
-          }}
-        >
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
+          <button
+            type="button"
+            className="showreel__sound"
+            aria-pressed={!muted}
+            aria-label={muted ? "Turn reel sound on" : "Turn reel sound off"}
+            onClick={() => {
+              touched.current = true;
+              setMuted((m) => !m);
+            }}
           >
-            <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" />
-            {muted ? <path d="m16 9 5 6m0-6-5 6" /> : <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />}
-          </svg>
-        </button>
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" />
+              {muted ? <path d="m16 9 5 6m0-6-5 6" /> : <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />}
+            </svg>
+          </button>
+        </div>
 
         <p className="showreel__hint">
           <i aria-hidden="true" />
