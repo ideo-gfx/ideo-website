@@ -709,10 +709,9 @@
   }
   .showreel__sound {
     position: absolute;
-    right: 20px;
-    bottom: 20px;
+    right: 24px;
+    bottom: 24px;
     z-index: 3;
-    opacity: 0;
     display: grid;
     place-items: center;
     width: 48px;
@@ -720,9 +719,7 @@
     border-radius: 50%;
     background: rgba(23, 23, 23, 0.75);
     color: #fff;
-    transition:
-      opacity var(--home-dur),
-      background-color var(--home-dur);
+    transition: background-color var(--home-dur);
   }
   .showreel__sound:hover,
   .showreel__sound:focus-visible {
@@ -750,9 +747,7 @@
   }
   /* On hover the pink circle grows from the pointer inside the play button (data-fx, see globals.css) */
   .showreel__frame:hover .showreel__play,
-  .showreel__frame:hover .showreel__sound,
-  .showreel__frame:focus-within .showreel__play,
-  .showreel__frame:focus-within .showreel__sound {
+  .showreel__frame:focus-within .showreel__play {
     opacity: 1;
   }
   .showreel__poster:hover .showreel__play {
@@ -760,8 +755,7 @@
   }
   /* No hover on touch screens: keep the controls visible there. */
   @media (hover: none) {
-    .showreel__play,
-    .showreel__sound {
+    .showreel__play {
       opacity: 1;
     }
   }
