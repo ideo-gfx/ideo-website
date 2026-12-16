@@ -122,7 +122,7 @@ marquee `#0D0D0D`. Text on light `#171717` / `#5C5C5C`; on dark `#F7F7F5` / `#CF
   viewport centre, page scrolling is held and the reel zooms steadily with each scroll step (about 1000 px of
   scrolling = full screen, eased ~0.1 s so it glides, `useScrollLockedExpand`). Scrolling is released once it is
   full screen. Scrolling up at the open reel zooms it back out step by step, then releases. Wheel, touch and
-  keys all work. Off under reduced motion. Click opens a `<dialog>` player (placeholder until `REEL_SRC` is set).
+  keys all work. Off under reduced motion. The framed reel plays the uploaded video silently on a loop while on screen (poster only for reduced motion); click opens a `<dialog>` player with controls and sound.
 - **Project cards:** image zoom on hover. Over a card image the mouse cursor becomes a "View ↗"
   button that follows the pointer (`work-cursor.tsx`, `useFollowCursor`); only on mouse/trackpad, only over the
   image. Keyboard focus shows a static "View ↗" label instead.
@@ -141,7 +141,7 @@ marquee `#0D0D0D`. Text on light `#171717` / `#5C5C5C`; on dark `#F7F7F5` / `#CF
 | Item                                      | Location                             | Needed                                                                                                         |
 | ----------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
 | All motion                                | `use-motion.ts`, `home.css`          | Final animation (Figma spec in section 9)                                                                      |
-| Show-reel video                           | `REEL_SRC` in `home/showreel.tsx`    | Video file or URL                                                                                              |
+| Show-reel video                           | `REEL_SRC` in `home/showreel.tsx`    | Set to `/video/ideo-watch-reel.mp4` (uploaded 2026-12-16); poster is a frame grab, replace with a designed one |
 | BUILD / BRANDING / MARKETING service copy | `homeServiceCategories` in `home.ts` | Real copy                                                                                                      |
 | Service images                            | `services-tabs.tsx`                  | Only one image; reused for every tab                                                                           |
 | Testimonials                              | `testimonials` in `home.ts`          | Real reviews (one review repeated 5×)                                                                          |
@@ -196,3 +196,4 @@ the logo's mark is built from raster gradient layers.
 | 2026-12-10 | Services: only four service pages (Design, Build, Branding, Marketing) on one template, `/services/[slug]`, copy from the "Ideo Website Rewamp" doc. No sub-service pages: sub-service rows and menu items open their category page. `/services/web-design` is replaced by `/services/design`. Bottom CTA on these pages uses the doc's longer headline and wraps on desktop. Images and the hero tagline are placeholders. |
 | 2026-12-10 | Show reel zoom is now scroll-scrubbed (zooms a little with every scroll step, eased) instead of one 1.1 s animation.                                                                                                                                                                                                                                                                                                        |
 | 2026-12-15 | Home Selected Work shows the 6 existing case studies (Smith & Craft, Threads of Telangana, Fitness App, Casatale, Quotato, Weartual Reality), each linking to its `/work/[slug]` page. Title and tags are read from `src/content/projects.ts`. Placeholder cards (Tripfinity, DEFAB, Golden Crest) removed; same two-column layout.                                                                                         |
+| 2026-12-16 | Show reel: uploaded `IDEO_WatchReel_TypeReel_30s_loop.mp4` replaces the placeholder (loops silently in the frame, plays with controls in the dialog).                                                                                                                                                                                                                                                                       |

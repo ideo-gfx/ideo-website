@@ -1,19 +1,16 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-
-import { homeAssets } from "@/content/home";
 
 import { useReelExpand } from "./use-motion";
 
-/* PLACEHOLDER: no reel video exists yet. The poster opens a dialog that says so;
-   drop the video URL into REEL_SRC when it is ready. */
-const REEL_SRC = "";
+const REEL_SRC = "/video/ideo-watch-reel.mp4";
+const REEL_POSTER = "/video/ideo-watch-reel-poster.jpg";
 
 export function HomeShowreel() {
   const sectionRef = useRef<HTMLElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const loopRef = useRef<HTMLVideoElement>(null);
   // Scrolling through the tall section grows the reel to fill the viewport
   // while its stage stays pinned (see useReelExpand).
   useReelExpand(sectionRef);
@@ -24,6 +21,23 @@ export function HomeShowreel() {
     if (!d) return;
     if (open && !d.open) d.showModal();
     if (!open && d.open) d.close();
+  }, [open]);
+
+  // The framed reel plays silently on a loop while on screen (poster only for
+  // reduced motion) and pauses while the full-screen dialog is playing it.
+  useEffect(() => {
+    const video = loopRef.current;
+    if (!video) return undefined;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !open) void video.play().catch(() => {});
+        else video.pause();
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
   }, [open]);
 
   return (
@@ -39,7 +53,16 @@ export function HomeShowreel() {
         </div>
 
         <button type="button" className="showreel__poster" onClick={() => setOpen(true)} aria-haspopup="dialog">
-          <Image src={homeAssets.showreel} alt="" fill sizes="100vw" />
+          <video
+            ref={loopRef}
+            src={REEL_SRC}
+            poster={REEL_POSTER}
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-hidden="true"
+          />
           <span
             className="showreel__play"
             aria-hidden="true"
@@ -70,14 +93,7 @@ export function HomeShowreel() {
         <button type="button" className="reel-dialog__close" onClick={() => setOpen(false)} aria-label="Close">
           ×
         </button>
-        {REEL_SRC ? (
-          <video src={REEL_SRC} controls autoPlay playsInline poster={homeAssets.showreel} />
-        ) : (
-          <div className="reel-dialog__placeholder">
-            <Image src={homeAssets.showreel} alt="" width={830} height={498} sizes="(max-width: 1196px) 92vw, 1100px" />
-            <p>Show reel coming soon.</p>
-          </div>
-        )}
+        {open && <video src={REEL_SRC} controls autoPlay playsInline poster={REEL_POSTER} />}
       </dialog>
     </section>
   );
