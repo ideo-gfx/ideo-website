@@ -76,22 +76,48 @@ export function HomeShowreel() {
     };
   }, [open]);
 
-  // The framed reel plays silently on a loop while on screen (poster only for
-  // reduced motion) and pauses while the full-screen dialog is playing it.
+  // The framed reel autoplays while on screen (poster only for reduced motion) and pauses while
+  // the dialog is playing it. Browsers only allow sound after the visitor has interacted with the
+  // page, so it starts muted and switches sound on at the first click or key press (or straight
+  // away if they already did); the speaker button toggles it.
+  const [muted, setMuted] = useState(true);
+  const touched = useRef(false);
+  useEffect(() => {
+    if (navigator.userActivation?.hasBeenActive) queueMicrotask(() => setMuted(false));
+    const unlock = () => {
+      if (!touched.current) setMuted(false);
+    };
+    window.addEventListener("pointerdown", unlock, { once: true });
+    window.addEventListener("keydown", unlock, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+  }, []);
+
   useEffect(() => {
     const video = loopRef.current;
     if (!video) return undefined;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    video.muted = muted;
+    const play = () => {
+      video.muted = muted;
+      void video.play().catch(() => {
+        // Sound blocked: fall back to silent autoplay.
+        video.muted = true;
+        void video.play().catch(() => {});
+      });
+    };
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !open) void video.play().catch(() => {});
+        if (entry.isIntersecting && !open) play();
         else video.pause();
       },
       { threshold: 0.2 },
     );
     observer.observe(video);
     return () => observer.disconnect();
-  }, [open]);
+  }, [open, muted]);
 
   return (
     <section ref={sectionRef} data-theme="light" className="showreel section-light" aria-label="Show reel">
@@ -136,6 +162,32 @@ export function HomeShowreel() {
             </svg>
           </span>
           <span className="sr-only">Play show reel</span>
+        </button>
+
+        <button
+          type="button"
+          className="showreel__sound"
+          aria-pressed={!muted}
+          aria-label={muted ? "Turn reel sound on" : "Turn reel sound off"}
+          onClick={() => {
+            touched.current = true;
+            setMuted((m) => !m);
+          }}
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" />
+            {muted ? <path d="m16 9 5 6m0-6-5 6" /> : <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />}
+          </svg>
         </button>
 
         <p className="showreel__hint">

@@ -701,6 +701,24 @@
     height: 100%;
     object-fit: cover;
   }
+  .showreel__sound {
+    position: absolute;
+    right: 24px;
+    bottom: 24px;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(23, 23, 23, 0.75);
+    color: #fff;
+    transition: background-color var(--home-dur);
+  }
+  .showreel__sound:hover,
+  .showreel__sound:focus-visible {
+    background: var(--home-pink-500);
+  }
   .showreel__play {
     position: absolute;
     left: 50%;
