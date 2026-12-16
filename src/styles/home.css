@@ -651,7 +651,7 @@
     --reel-p: 0;
     --reel-h0: clamp(560px, 50vw, 961px);
     /* Small frame ~30% of the viewport width (reference: squared-media.nl reel). */
-    --reel-w0: clamp(280px, 30vw, 576px);
+    --reel-w0: clamp(280px, 60vw, 1152px);
     --reel-hf0: calc(var(--reel-w0) * 498 / 830);
     position: relative;
     height: 200svh;
@@ -754,6 +754,7 @@
 
   .reel-dialog {
     width: min(1100px, 92vw);
+    margin: auto;
     padding: 0;
     border: 0;
     border-radius: var(--home-r-2xl);
@@ -764,9 +765,6 @@
   .reel-dialog::backdrop {
     background: rgba(0, 0, 0, 0.75);
     backdrop-filter: blur(4px);
-  }
-  .reel-dialog[open] {
-    animation: home-dialog-in 320ms var(--home-ease-out);
   }
 
   .reel-dialog video,
