@@ -852,6 +852,7 @@
     flex-direction: column;
     gap: 24px;
     width: calc(var(--w) / 1438 * 100cqw);
+    margin-top: calc(var(--mt, 0) / 1438 * 100cqw);
     cursor: pointer;
   }
   .project__media {
