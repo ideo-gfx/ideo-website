@@ -96,7 +96,10 @@ export function HomeShowreel() {
     const sync = () => setMuted(video.muted);
     const unlock = (e: Event) => {
       if ((e.target as Element | null)?.closest?.(".showreel__sound")) return;
-      if (wantSound.current && video.muted) video.muted = false;
+      if (wantSound.current && video.muted) {
+        video.muted = false;
+        if (video.paused && !open) void video.play().catch(() => {});
+      }
     };
     const play = () => {
       video.muted = !wantSound.current;
@@ -115,13 +118,12 @@ export function HomeShowreel() {
     );
     observer.observe(video);
     video.addEventListener("volumechange", sync);
-    window.addEventListener("pointerdown", unlock);
-    window.addEventListener("keydown", unlock);
+    const gestures = ["pointerdown", "pointerup", "click", "touchend", "keydown"] as const;
+    gestures.forEach((g) => window.addEventListener(g, unlock, { passive: true }));
     return () => {
       observer.disconnect();
       video.removeEventListener("volumechange", sync);
-      window.removeEventListener("pointerdown", unlock);
-      window.removeEventListener("keydown", unlock);
+      gestures.forEach((g) => window.removeEventListener(g, unlock));
     };
   }, [open]);
 
