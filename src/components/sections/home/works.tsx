@@ -19,7 +19,12 @@ function ProjectCard({ p, order }: { p: HomeProject; order: number }) {
     />
   );
   return (
-    <Link href={`/work/${p.slug}`} prefetch className="project" style={{ "--w": p.w, order } as CSSProperties}>
+    <Link
+      href={`/work/${p.slug}`}
+      prefetch
+      className="project"
+      style={{ "--w": p.w, "--mt": p.mt ?? 0, order } as CSSProperties}
+    >
       <div className="project__media" style={{ aspectRatio: p.ratio, background: p.bg ?? "#262626" }}>
         {image}
         <span className="project__cta" aria-hidden="true">

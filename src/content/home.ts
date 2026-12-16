@@ -169,6 +169,8 @@ export type HomeProject = {
   fit?: "contain";
   /** CSS object-position for the image crop. */
   position?: string;
+  /** Extra space above the card in the 1438px-wide Figma grid. */
+  mt?: number;
 };
 
 /** Label of the cursor that follows the pointer over a Selected Work card (user, 2026-12-09: "View"). */
@@ -181,7 +183,7 @@ export const workCursorLabel = "View";
  */
 const homeCase = (
   slug: string,
-  layout: Pick<HomeProject, "img" | "w" | "ratio" | "col" | "bg" | "fit" | "position">,
+  layout: Pick<HomeProject, "img" | "w" | "ratio" | "col" | "bg" | "fit" | "position" | "mt">,
 ): HomeProject => {
   const project = getProject(slug);
   if (!project) throw new Error(`Home work card: unknown case study "${slug}"`);
@@ -207,7 +209,7 @@ export const homeProjects: HomeProject[] = [
     position: "50% 40%",
   }),
   homeCase("casatale", { img: img("work-casatale.png"), w: 837, ratio: "837 / 440", col: "right", bg: "#dabe83" }),
-  homeCase("quotato", { img: "/images/work/quotato/identity.jpg", w: 580, ratio: "580 / 414", col: "left" }),
+  homeCase("quotato", { img: "/images/work/quotato/identity.jpg", w: 560, ratio: "560 / 400", col: "left", mt: 40 }),
   homeCase("weartual-reality", {
     img: img("work-weartual.png"),
     w: 520,
