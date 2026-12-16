@@ -208,7 +208,7 @@ export const homeProjects: HomeProject[] = [
     col: "left",
     position: "50% 40%",
   }),
-  homeCase("casatale", { img: img("work-casatale.png"), w: 837, ratio: "837 / 440", col: "right", bg: "#dabe83" }),
+  homeCase("casatale", { img: img("work-casatale.png"), w: 760, ratio: "760 / 400", col: "right", bg: "#dabe83" }),
   homeCase("quotato", { img: "/images/work/quotato/identity.jpg", w: 560, ratio: "560 / 400", col: "left", mt: 40 }),
   homeCase("weartual-reality", {
     img: img("work-weartual.png"),
